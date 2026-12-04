@@ -13,15 +13,17 @@ Imagine interacting with your favorite language model, not through typing, but t
 
 ## In-Depth Look at the LLaMA-Omni Model Architecture
 
-![Model Architecture](https://raw.githubusercontent.com/ictnlp/llama-omni/master/images/model.png)
+![Speech passes through Whisper, an adaptor, and Llama; hidden states drive a streaming CTC decoder and vocoder]({{ "/img/technical/paper-summaries/llama-omni.svg" | relative_url }})
 
-LLaMA-Omni's architecture is carefully designed to facilitate real-time, bi-directional communication between users and LLMs. Let's dissect each module:
+*Architecture redrawn from the [original paper, Section 2 and Algorithm 1](https://arxiv.org/abs/2409.06666).*
+
+LLaMA-Omni's architecture is carefully designed to facilitate spoken interaction with simultaneous text and speech responses. Let's dissect each module:
 
 **1. Speech Encoder (E):**
 
 - **Purpose:** This module acts as the "ear" of the system, converting raw audio input (user speech) into a format understandable by the subsequent components.
 - **Implementation:**  The paper leverages the powerful encoder from Whisper-large-v3, a state-of-the-art speech recognition model trained on massive audio datasets. This choice leverages Whisper's pre-trained ability to extract meaningful representations from speech without requiring additional training for this specific task.
-- **Output:** The speech encoder produces a sequence of high-level speech representations, denoted as  `H = [h1, ..., hv]`, where `N` is the length of the sequence and each `hi` captures the essence of a short segment of the input audio.
+- **Output:** The speech encoder produces a sequence of high-level speech representations, denoted as  `H = [h1, ..., hN]`, where `N` is the length of the sequence and each `hi` captures the essence of a short segment of the input audio.
 
 **2. Speech Adaptor (A):**
 
@@ -36,14 +38,14 @@ LLaMA-Omni's architecture is carefully designed to facilitate real-time, bi-dire
 - **Purpose:** This is the "brain" of the system, responsible for comprehending the user's intent (encoded within the speech representations) and generating relevant, meaningful responses. 
 - **Implementation:** The paper utilizes Llama-3.1-8B-Instruct, a powerful and publicly available LLM known for its strong reasoning capabilities and alignment with human preferences.
 - **Input:**  The LLM receives the adapted speech representations `S` along with a carefully designed prompt template `P(S)` which guides the model towards generating responses suitable for speech interaction scenarios.
-- **Output:** Based on the input, the LLM generates a text response `YT = [y1, ..., yT]` in an autoregressive manner, predicting one word at a time.
+- **Output:** Based on the input, the LLM generates a text response `YT = [y1, ..., yT]` in an autoregressive manner, predicting one token at a time.
 
 **4. Streaming Speech Decoder (D):**
 
 - **Purpose:** This module serves as the "mouth" of the system, generating the final speech audio output corresponding to the text response produced by the LLM. It does so concurrently with the LLM's text generation, enabling real-time, low-latency speech synthesis.
 - **Implementation:** The decoder utilizes a non-autoregressive (NAR) Transformer architecture combined with connectionist temporal classification (CTC). 
-    - **Non-autoregressive Generation:** Instead of predicting units sequentially, NAR generation predicts all units in parallel within a predefined chunk, significantly speeding up the process. 
-    - **Connectionist Temporal Classification:** CTC handles the alignment between the variable-length text response and the corresponding speech audio sequence, predicting a sequence of discrete units `YU` that represent the speech.
+    - **Non-autoregressive Generation:** The decoder predicts CTC alignment labels from upsampled LLM hidden states, without conditioning each output unit on the previously generated unit. Its self-attention is causal, so text hidden states can be supplied incrementally.
+    - **Connectionist Temporal Classification:** CTC handles the unknown alignment between the upsampled hidden states and discrete speech units. At inference, collapsing repeated alignment labels and blanks produces `YU`; the vocoder emits accumulated units in chunks.
 - **Input:** The decoder takes the hidden states `C` from the LLM as input. It utilizes upsampling to match the granularity of the text representations to the desired granularity of the generated speech units.
 - **Output:**  The decoder outputs a sequence of discrete units `YU` which are then synthesized into a continuous waveform `YS` using a unit-based vocoder `V`.
 
@@ -82,12 +84,12 @@ LLaMA-Omni's performance is rigorously assessed on two primary tasks:
 
 The evaluation incorporates several key metrics:
 
-- **ChatGPT Scoring:**  GPT-40 is employed to score the quality and relevance of the model's responses on both content and style, providing a human-like judgment of the output.
+- **ChatGPT Scoring:**  GPT-4o is employed to score the quality and relevance of the model's responses on both content and style, providing a human-like judgment of the output.
 - **Speech-Text Alignment:**  Metrics like Word Error Rate (WER) and Character Error Rate (CER) assess the consistency between the LLM's generated text response and the speech output transcribed from the audio waveform.
 - **Speech Quality:**  A Mean Opinion Score (MOS) prediction model, UTMOS, is used to evaluate the naturalness and clarity of the synthesized speech.
 - **Response Latency:**  A critical metric for real-time interaction, latency measures the delay between the end of the user's speech input and the start of the system's speech response.
 
-The results demonstrate LLaMA-Omni's superior performance across all these metrics, highlighting its effectiveness for low-latency, high-quality speech interaction with LLMs.
+The reported evaluation compares response content, style, speech alignment, predicted speech quality, and latency. These metrics describe different aspects of the system, and the chunk-size experiment exposes a quality–latency tradeoff. The paper's tables provide the individual comparisons; they should not be reduced to a claim that one setting wins on every metric.
 
 
 # The Perfect Blend: Redefining RLHF with Mixture of Judges

@@ -1,0 +1,26 @@
+{
+  "primary_sources": [
+    {
+      "supports": "Custom state, rewards and action space",
+      "url": "../../_posts/2019-11-13-RL-2.md"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/RL-2/generate.py",
+  "preserved_empirical_evidence": {
+    "original_url": "https://1.bp.blogspot.com/-PCnMyBrDzYE/Xd_J5UM9VrI/AAAAAAAAQEY/7Genwz99s9Aa2jVJ2mdGbvSakaV051MtACLcBGAsYHQ/s1600/customrl.gif",
+    "local_asset": "img/technical/RL-2/original-training.gif",
+    "sha256": "490cc821eca4fae8ec7df3a6f1ef8a7af1bb2808fb9f49839e43abcfd8430f7c",
+    "exception": "Original animation preserved byte-for-byte. No numeric trajectory or saved run data is available to reconstruct this experimental result faithfully."
+  },
+  "original_embedded_assets": [
+    {
+      "alt": "RL21",
+      "url": "https://www.learndatasci.com/documents/14/Reinforcement-Learning-Animation.gif"
+    },
+    {
+      "alt": "RL22",
+      "url": "https://1.bp.blogspot.com/-PCnMyBrDzYE/Xd_J5UM9VrI/AAAAAAAAQEY/7Genwz99s9Aa2jVJ2mdGbvSakaV051MtACLcBGAsYHQ/s1600/customrl.gif"
+    }
+  ]
+}

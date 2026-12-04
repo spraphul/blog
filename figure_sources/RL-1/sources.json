@@ -1,0 +1,38 @@
+{
+  "primary_sources": [
+    {
+      "supports": "Q-learning update",
+      "url": "https://link.springer.com/article/10.1007/BF00992698"
+    },
+    {
+      "supports": "MountainCar actions, reward, and dynamics",
+      "url": "https://gymnasium.farama.org/environments/classic_control/mountain_car/"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/RL-1/generate.py",
+  "preserved_empirical_evidence": {
+    "original_url": "https://1.bp.blogspot.com/-4xf_FIRryp0/Xd_N2jjW3NI/AAAAAAAAQEw/XHwywlr3iT0Rw7566w19o3pkrpjPZD71QCLcBGAsYHQ/s1600/ezgif.com-video-to-gif.gif",
+    "local_asset": "img/technical/RL-1/original-training.gif",
+    "sha256": "23c067de6c0c67fa1671f22a6a311ce627f3f712e7cad7146d07e651eca995ad",
+    "exception": "Original animation preserved byte-for-byte. No numeric trajectory or saved run data is available to reconstruct this experimental result faithfully."
+  },
+  "original_embedded_assets": [
+    {
+      "alt": "RL",
+      "url": "https://i1.wp.com/enhancedatascience.com/wp-content/uploads/2017/07/reinforcementLearning.png?fit=437%2C450"
+    },
+    {
+      "alt": "RL1",
+      "url": "https://miro.medium.com/max/1196/1*eyvquWnldzyJtyCT5cbljA.png"
+    },
+    {
+      "alt": "RL2",
+      "url": "https://arunkrweb.github.io/images/2018/openai-gym/mountain-car-v0.gif"
+    },
+    {
+      "alt": "kd",
+      "url": "https://1.bp.blogspot.com/-4xf_FIRryp0/Xd_N2jjW3NI/AAAAAAAAQEw/XHwywlr3iT0Rw7566w19o3pkrpjPZD71QCLcBGAsYHQ/s1600/ezgif.com-video-to-gif.gif"
+    }
+  ]
+}

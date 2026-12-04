@@ -1,0 +1,32 @@
+{
+  "primary_sources": [
+    {
+      "supports": "Learning without Forgetting, Figures 1\u20133 and equations 1\u20134",
+      "url": "https://arxiv.org/abs/1606.09282"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/IL1/generate.py",
+  "original_embedded_assets": [
+    {
+      "alt": "il1",
+      "url": "https://d3i71xaburhd42.cloudfront.net/ce387a6ac00c1e23a9e1aa4a2ce4800b1066e177/2-Figure1-1.png"
+    },
+    {
+      "alt": "sjk",
+      "url": "https://miro.medium.com/max/1838/1*9GTEzcO8KxxrfutmtsPs3Q.png"
+    },
+    {
+      "alt": "sjhbj",
+      "url": "https://1.bp.blogspot.com/-G2jyr2Lcnso/Xf5mr9LtyJI/AAAAAAAAQQY/INJwMY9eqCE02eRd2HbQJUAgu8unFjdZACLcBGAsYHQ/s1600/Screenshot%2B2019-12-22%2Bat%2B12.06.57%2BAM.png"
+    },
+    {
+      "alt": "jsdkj",
+      "url": "https://1.bp.blogspot.com/-r6utg6pBoMw/Xf5mrp-W3SI/AAAAAAAAQQc/23LMs19de9M1PTHhTU5fflcoO4LQ4L10wCLcBGAsYHQ/s1600/Screenshot%2B2019-12-22%2Bat%2B12.07.09%2BAM.png"
+    },
+    {
+      "alt": "jbksdj",
+      "url": "https://1.bp.blogspot.com/-2sgvZrch138/Xf5qxXUEggI/AAAAAAAAQQs/kKCMhqxAlBQ7HwL2DaOLkDl6iVjvkKi1gCLcBGAsYHQ/s1600/Screenshot%2B2019-12-22%2Bat%2B12.24.36%2BAM.png"
+    }
+  ]
+}

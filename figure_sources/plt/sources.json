@@ -1,0 +1,52 @@
+{
+  "primary_sources": [
+    {
+      "supports": "InstructGPT and pairwise reward modeling",
+      "url": "https://arxiv.org/abs/2203.02155"
+    },
+    {
+      "supports": "PPO objective",
+      "url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
+      "supports": "DPO equations 5\u20137",
+      "url": "https://arxiv.org/abs/2305.18290"
+    },
+    {
+      "supports": "Llama 2 reward models",
+      "url": "https://arxiv.org/abs/2307.09288"
+    },
+    {
+      "supports": "ReST",
+      "url": "https://arxiv.org/abs/2308.08998"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/plt/generate.py",
+  "original_embedded_assets": [
+    {
+      "alt": "rlhf",
+      "url": "https://github.com/spraphul/blog/blob/gh-pages/_posts/rlhf.png?raw=true"
+    },
+    {
+      "alt": "reward",
+      "url": "https://github.com/spraphul/blog/blob/gh-pages/_posts/reward.png?raw=true"
+    },
+    {
+      "alt": "ppo",
+      "url": "https://github.com/spraphul/blog/blob/gh-pages/_posts/PPO.png?raw=true"
+    },
+    {
+      "alt": "dpo",
+      "url": "https://miro.medium.com/v2/resize:fit:844/1*R8D4ixMVWxSOyvvIoc_T-w.png"
+    },
+    {
+      "alt": "dpoloss",
+      "url": "https://github.com/spraphul/blog/blob/gh-pages/_posts/dpo.png?raw=true"
+    },
+    {
+      "alt": "dporeward",
+      "url": "https://github.com/spraphul/blog/blob/gh-pages/_posts/dpo1.png?raw=true"
+    }
+  ]
+}

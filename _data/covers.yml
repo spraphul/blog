@@ -1,9 +1,36 @@
 a-story-that-challenges-its-own-ending:
-  image: /img/radha-krishna-separation-unity.png
-  alt: "Radha and Krishna on separate shores beneath one twilight sky"
+  image: /img/radha-monochrome-cover.png
+  alt: "Two distant figures on opposite riverbanks beneath the moon"
 the-paradox-of-becoming:
-  image: /img/paradoxical.png
-  alt: "The Paradox of Becoming"
+  image: /img/paradox-monochrome-cover.png
+  alt: "A stone and its reflection in dark water"
 journey:
-  image: /img/3yrs1dream.png
-  alt: "Three Years, One Dream: From Kakadeo to IIT Kanpur"
+  image: /img/journey-monochrome-cover.png
+  alt: "A travel bag on a quiet railway platform"
+quarantine:
+  image: /img/quarantine-monochrome-cover.png
+  alt: "A quiet room with an open book beside a window, in black and white"
+subcons:
+  image: /img/subcons-monochrome-cover.png
+  alt: "An abstract brain formed from fine silver filaments against black"
+human-edit:
+  image: /img/human-edit-monochrome-cover.png
+  alt: "Overlapping pages and a pencil in monochrome light"
+stop-quoting-papers-start-building-models:
+  image: /img/building-models-monochrome-cover.png
+  alt: "A notebook and laptop on a quiet dark desk"
+time-elasticity:
+  image: /img/time-monochrome-cover.png
+  alt: "An analog clock beside the shadow of a branch"
+desirability:
+  image: /img/desirability-monochrome-cover.png
+  alt: "A pencil and carefully carved wooden bowl on a workbench"
+santulan:
+  image: /img/santulan-monochrome-cover.png
+  alt: "Two stones resting in balance against black"
+book-summary:
+  image: /img/book-summary-monochrome-cover.png
+  alt: "An open book with silver light along its pages"
+Musk:
+  image: /img/musk-monochrome-cover.png
+  alt: "Conceptual illustration of an unbranded rocket beside a launch tower"

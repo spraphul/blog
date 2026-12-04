@@ -2,18 +2,12 @@
 layout: default
 ---
 {% assign cover = site.data.covers[page.slug] %}
-<progress class="reading-progress" data-reading-progress max="100" value="0" aria-label="Article reading progress"></progress>
 <article id="post-page" class="article-shell"{% if cover %} data-cover-src="{{ cover.image | relative_url }}"{% endif %}>
-  <a class="back-link" href="{{ '/' | relative_url }}">← All writing</a>
   {% if cover %}<figure class="article-cover"><img src="{{ cover.image | relative_url }}" alt="{{ cover.alt | escape }}" fetchpriority="high"></figure>{% endif %}
   <header class="article-header">
     <h1>{{ page.title }}</h1>
-    <div class="article-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time><span class="meta-separator" aria-hidden="true">/</span><span>{{ site.author.name }}</span><span class="meta-separator" aria-hidden="true">/</span><span>{{ content | number_of_words | divided_by: 220 | plus: 1 }} min read</span></div>
+    <time class="post-date" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>
   </header>
   <div class="content prose">{{ content }}</div>
-  <footer class="article-end"><p>Written by <a href="https://spraphul.github.io/">Praphul Singh</a></p><a href="{{ '/' | relative_url }}">More writing <span aria-hidden="true">↗</span></a></footer>
-  <nav class="post-navigation" aria-label="Adjacent articles">
-    {% if page.previous %}<a href="{{ page.previous.url | relative_url }}"><span>Previous essay</span>{{ page.previous.title }}</a>{% endif %}
-    {% if page.next %}<a href="{{ page.next.url | relative_url }}"><span>Next essay</span>{{ page.next.title }}</a>{% endif %}
-  </nav>
+  <footer class="article-end"><p>Author: <a href="https://spraphul.github.io/">Praphul Singh</a></p></footer>
 </article>

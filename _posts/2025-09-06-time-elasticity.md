@@ -2,36 +2,24 @@
 title: Walking With Time Instead of Chasing It
 ---
 
-![and](https://cff2.earth.com/uploads/2024/02/04093003/Brain-time-scaled.jpg)
+An hour spent waiting for news can feel very different from an hour spent with someone we love. The clock has measured the same interval, yet the experience hardly resembles it. I find this gap interesting because so much of daily life is organized around the measurable version of time. We count meetings, deadlines, journeys, and hours of sleep, then wonder why a day that looked manageable on the calendar felt rushed from beginning to end.
 
-# The Science of Time Perception
-Our brains do not count seconds the way a clock does. Instead, they build a picture of time from our senses and emotions. That is why time can feel different from one situation to another.
+It is tempting to explain this with a simple rule: fear slows time, happiness speeds it up, and attention lets us control the difference. The experience is more complicated. How long an event feels while it is happening is not necessarily the same as how long it seems afterward. Our attention during an event and our memory of it can lead to different judgments. A busy afternoon may disappear while we are occupied, then feel substantial when we remember everything that happened.
 
-When we are in danger or in pain, the brain becomes very alert. It takes in more details, more signals, more memories. This makes each moment feel heavier and longer. That is why a short fall, a loud noise, or a scary event can feel like it lasted much longer than it really did.
+One experiment makes the distinction especially clear. Stetson, Fiesta, and Eagleman asked whether a frightening free fall gave people finer temporal perception. Participants remembered their own fall as lasting longer, but they did not become better at reading a rapidly changing display during it. The result suggests that feeling as though time slowed down does not mean the brain processed the event like a high-speed camera. The remembered duration and the ability to distinguish fast events were separate questions. [Their paper](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001295) is a useful correction to the familiar explanation that fear simply makes us take in more frames per second.
 
-When we are happy, calm, or deeply focused, the brain does the opposite. It takes in fewer signals because it is absorbed in the moment. This is why time seems to fly when we are with people we love, or when we are doing something creative, or when we are in a flow state.
+That distinction changes how I think about an ordinary day. There is the experience of moving through it, and there is the account I can give afterward. I may finish a day with plenty of completed tasks and very little sense of having been present for them. The problem is not always that too little time was available. Sometimes I have spent it anticipating the next thing, so that each activity becomes something to get through before life can properly begin.
 
-Our sense of time is flexible. It bends with our state of mind. What this means is that while clocks tell us how much time passes, our brains decide how long that time feels.
+## Paying attention without turning it into another target
 
-# The Philosophy of Time
-For thousands of years people have wondered what time really is. Saint Augustine once wrote that if no one asks him what time is, he knows, but if he tries to explain it, he no longer knows. That shows how mysterious time feels when we stop and think about it.
+Mindfulness is often offered as a way to slow life down. I understand the appeal, but treating it as a technique for extracting more experience from every minute can recreate the pressure it was supposed to relieve. Sitting quietly for five minutes does not have to produce calm, insight, or a pleasingly expanded sense of time. Some days it may mostly reveal how impatient we are to move on.
 
-There are two kinds of time. There is the time of clocks and calendars, which is fixed and measurable. Then there is the time we live inside our minds, which is fluid and personal. Both exist, but we often forget the second one because we are too busy watching the first.
+Research on meditation and time perception also resists a simple promise. In a study of experienced meditators, Wittmann and colleagues examined changes in felt time, bodily experience, and awareness during meditation. Such findings concern particular experiences and conditions; they do not mean that everyone who follows their breath will feel time pass more slowly. [The study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9330740/) is more interesting to me for connecting time with experience than for suggesting a technique to make a day feel longer.
 
-Modern physics also tells us that time is not as solid as it looks. Einstein showed that time bends with speed and gravity. In one sense, time is real and physical. In another sense, it is a shape that changes depending on where we are and how we move. That idea matches the way we experience time in daily life. Our emotions bend it just as the universe bends it.
+There is a modest practice here that needs no grand claim. During a conversation, notice when you have started composing your reply instead of listening. While eating, notice when your attention has moved entirely to the next obligation. You do not need to turn every moment into an exercise. Returning to what is happening occasionally may be enough to make the day feel less like a corridor between appointments.
 
-So philosophy and science seem to agree on one thing. Time is not only a straight line that moves forward. It is also something that depends on how we live, how we think, and how we feel.
+## What I mean by walking with time
 
-# Mindfulness and Awareness
-If time feels different depending on our state of mind, then learning to guide our awareness can change the way we live it. When we are lost in thought, worrying, or rushing, time slips away without us even noticing. But when we slow down and pay attention, each moment feels fuller and longer.
+Walking with time, for me, means allowing an activity to matter while I am doing it. A deadline still deserves attention. Planning still helps. There are genuinely busy periods when better habits will not create the rest we need, and the schedule itself has to change. Within those constraints, though, I can resist treating every present moment as preparation for a later one. A conversation can be worth having even if it leads nowhere. An evening can be worthwhile without becoming a story about how productively it was spent.
 
-A simple practice shows this clearly. Sit quietly for five minutes. Close your eyes and follow your breath. At first the minutes may feel heavy and slow, but as you settle, you may notice that the flow of time feels softer and wider. This is because your awareness is no longer scattered. It is resting in the present.
-
-Present moment is where life actually happens. The past is memory and the future is imagination, but right now is the only place where we can truly experience time. When we give our full attention to what is here, even ordinary moments can feel rich and alive.
-
-In this way, mindfulness is not just about calm. It is also about learning how to stretch time. By being present, we can experience more of life without adding a single extra hour to the day.
-
-# Living Time Fully
-Clocks will always move at the same pace, but our experience of time does not. It speeds up when we are happy and slows down when we are in pain. Science shows that our brains shape time through attention and emotion. Philosophy reminds us that time is not only outside of us but also within us. Mindfulness teaches us that by being present we can feel time more deeply and live it more fully.
-
-We do not just move through time. Time also moves through us. Each person feels it in a different way, and each moment holds a different shape. When we learn to notice this, we stop chasing time as if it is always running away. Instead, we walk with it, and in doing so we discover that we already have more of it than we thought 😊
+I do not expect this to make time feel generous every day. I would settle for remembering more of what I was actually there for: what someone said, what I noticed, what held my interest long enough that I stopped checking the clock. That seems a better use of attention than measuring whether I have successfully slowed my life down.

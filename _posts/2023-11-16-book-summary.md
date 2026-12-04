@@ -2,130 +2,80 @@
 title: Efficient Book Summarization using Large Language Models
 ---
 
-* TOC
-{:toc}
+A book rarely fits neatly into the amount of text we want to send to a language model in one request. Even when it fits, asking for a short summary of hundreds of pages leaves a difficult decision to the model: which details deserve to survive? The opening chapter might establish a character whose importance becomes clear much later. A technical book might introduce a definition once and rely on it throughout. Losing either detail can produce a summary that reads smoothly but misses the point.
 
-![book](https://basmo.app/wp-content/uploads/2021/10/how-to-write-a-book-summary-1.gif)
+There are two straightforward ways to reduce the input. We can read the book in pieces and keep updating a running summary, or select useful passages first and ask the model to write from those passages. I will work through both, then combine them at the chapter level. These are practical designs rather than a measured comparison. The choice depends on the length of the book, the kind of summary we want, and how much source material we can afford to retain.
 
-In the realm of summarizing entire books using Large Language Models (LLMs), the challenge of context length emerges as a prominent hurdle. These models, while powerful, are constrained by their capacity to handle only a certain amount of text at a time. Given the extensive nature of books, accommodating the entire context within the model's limitations becomes a formidable task.
+## Carrying a summary from one page to the next
 
-Addressing this challenge involves relying on techniques that effectively reduce the context size without compromising the essence of the book. The art of summarization, in this context, becomes a delicate balance between distillation and retention, requiring strategies that make the most out of the available context space.
+The first approach maintains a small piece of working memory. Start with an empty summary, read the first page, and summarize it. For the second page, give the model both the new page and the summary so far. Repeat until the end. At each step, the model has to decide what to keep from the earlier text and what the new page changes. This is often called a rolling or refinement approach; the code is just a loop.
 
-In the upcoming discussion, I will explain two techniques for summarizing large books. The first technique involves a recursive approach, mirroring a human reading process. The model is tasked with sequentially reading through the book page by page. As it progresses, it stores the previously generated summary in a memory block, conditioning its understanding of the current page on the accumulated summary. This recursive process continues until the model reaches the last page, at which point it outputs the comprehensive summary of the entire book. Despite its alignment with a human reading strategy, this approach can be time-consuming, particularly for books spanning hundreds of pages.
+![A running summary is combined with each new page, then rewritten for the next step]({{ site.baseurl }}/img/technical/book-summary/rolling-summary.svg)
 
-The second technique introduces a pragmatic solution to the time challenge by combining extractive and abstractive summarization. Initially, an extractive summarization process is employed to identify and pull key information from the text. Subsequently, this extractive summary becomes the input for the LLM, enabling it to generate a coherent and well-written abstractive summary. This two-step approach aims to strike a balance between efficiency and comprehensiveness, leveraging the strengths of each summarization method.
+The useful part of this design is that later passages can change how earlier events are described. Its weakness is that the model sees the previous summary instead of the previous pages. Once a detail disappears from that summary, it is unavailable to subsequent steps unless we retrieve the original passage. Increasing the summary length can delay this loss, but it cannot guarantee that the model keeps the right details. It also increases the cost of every later request.
 
-## Recursive Approach
-I will be using Llama-2 prompt for this and the process majorly depends upon the way of writing the prompt for this. Here's a example prompt what I thought of:
+Here is the core loop. `generate` is a function supplied by the model-serving code: it takes a prompt and an output-token limit and returns the generated text. The transport layer and the model's chat template belong in that function, so the summarization logic does not depend on a particular endpoint.
 
 ```python
-PROMPT_TEMPLATE = """[INST] <<SYS>>
-Below is an instruction that describes a task.
-Write a response that appropriately completes the request.
-<</SYS>>
-You are given a summary of the book before the current page as follows: 
-{previous_sum}
-The current page content is as follows:
-{current_page}.
-Now, generate a combined summary such that it contains the
-key information from previous summary and current page combined.
-If the previous summary is empty, consider the current page as
-the first page of the book.  [/INST] """
+def summarize_pages(pages, generate, summary_tokens=700):
+    summary = ""
+    for page_number, page_text in enumerate(pages, start=1):
+        if not page_text.strip():
+            continue
+        prompt = f"""Update the running summary using the new page.
+Preserve important events, definitions, arguments, and their relationships.
+Correct an earlier interpretation if the new page changes it.
+Do not introduce facts absent from these inputs.
+
+Summary so far:
+{summary or '[No earlier pages]'}
+
+Page {page_number}:
+{page_text}
+
+Updated summary:"""
+        summary = generate(prompt, max_new_tokens=summary_tokens)
+    return summary
 ```
 
-The template includes placeholders {previous_sum} and {current_page} to dynamically insert the summary of the book before the current page and the content of the current page, respectively. The instructions guide the model to generate a combined summary considering both the previous summary and the current page, with a special case handling for the first page if the previous summary is empty. You can customise the prompt accordingly varying upon your needs.
+Before sending each request, the serving wrapper should count tokens with the model's tokenizer, including its chat template. The instructions, previous summary, current page, and reserved output must fit the context window together. A PDF page is a convenient unit for this example, but a poor universal chunk size: one page may contain a heading and a paragraph, while another contains a dense table. Splitting at paragraph boundaries under a token budget is usually more predictable. Scanned pages also need OCR before this loop can use them.
 
-Now, let's assume you have already processed a book pages in the form of a list, here's how you can get the overall summary:
+For a long book, I would keep page references alongside the working summary. That makes it possible to reopen a passage when a later chapter exposes an ambiguity. A summary can say what happened; a reference lets us check whether that account is supported. Without references, repeated rewriting makes it increasingly difficult to trace a plausible sentence back to the book.
 
-```python
-def summarize_page(model_endpoint, previous_sum, current_page):
-    query = PROMPT_TEMPLATE.format(previous_sum=previous_sum,
-current_page=current_page)
-    data = {"query": query}
-    response = requests.post(model_endpoint, json=data)
-    response = eval(response.text)
-    return response
+## Selecting passages before asking the model to write
 
-prev_sum = ""
-for i in range(len(pdf_reader.pages)):  
-    prev_sum = summarize_page(llama_enpoint, prev_sum,
-pdf_reader.pages[i].extract_text())
+Extractive summarization selects sentences from the original document rather than generating replacements. An abstractive model can then turn that smaller collection into connected prose. This reduces the input to the generator, although it moves the hardest question upstream. If the extraction stage drops an important passage, the writing stage has no reliable way to recover it.
 
-final_summary = prev_sum
-print(final_summary)
-```
+TextRank represents sentences as nodes in a graph and connects sentences according to their similarity. A sentence receives a higher score when it is connected to other highly ranked sentences. We select high-scoring sentences and restore their original order before presenting them to the reader or the generator. This favors sentences that are well connected to the rest of the text; a rare but decisive detail may still receive a low score. The original method uses lexical overlap for sentence similarity, while embedding-based variants can use semantic similarity. [Mihalcea and Tarau's paper](https://aclanthology.org/W04-3252/) explains the graph-ranking formulation.
 
-I am using a llama endpoint for generation which was served already. If you wish to know how it was done, you can refer to my previous blog. In this example, the prev_sum variable acts like a memory holder for the previous pages. You can also control the length of the previous summaries dynamically by passing a linearly increasing function for max_new_tokens for every next iteration to minimise the information loss as the number of pages increases. 
+Clustering offers another way to choose representative sentences. Embed each sentence, divide the embeddings into clusters, and select a sentence near each cluster's center. The intuition is to cover different groups of related content instead of spending the whole summary on one frequently repeated topic. The BERT-based extractor described by [Derek Miller](https://arxiv.org/abs/1906.04165) follows this approach. A sentence near a center is representative in embedding space, which is useful but does not necessarily make it the most important sentence in the book.
 
-## Extractive Summarization Approach
-Now, let's talk about the second approach. Before I delve into the implementations, let me briefly explain what extractive summarization means and how it works.
+![Graph ranking selects central sentences; clustering selects representatives from groups of related sentences]({{ site.baseurl }}/img/technical/book-summary/extraction.svg)
 
-### What is Extractive Summarization?
-Extractive summarization is a text summarization technique that involves identifying and extracting key sentences or phrases directly from the original text to form a condensed version. Unlike abstractive summarization, which involves generating new sentences to convey the essential information, extractive summarization relies on selecting existing content. The goal is to retain the most informative and relevant segments of the text, often determined by factors such as sentence importance, coherence, and overall significance.
-
-Now performing an extracive summarization typically involves the following steps:
-
-#### TextRank Based Approach
-![trank](https://cdn.analyticsvidhya.com/wp-content/uploads/2018/10/block_3.png)
-- Create chunks of the original document
-- Compute vector representations for those chunks
-- Rank the chunks according to their relevance
-- Pick the top k chunks and represent them in the order they appear in the original document
-
-#### Clustering Based Approach
-![crank](https://github.com/spraphul/blog/blob/gh-pages/_posts/2-Figure1-1.png?raw=true)
-- Create chunks of the original document
-- Compute vector representations for those chunks
-- Perform a clustering operation for the chunk vectors and find K centroids
-- Find K chunks(each from the cluster) closest to their respective centroids
-- Contatenate them together in the order they appear in the original document
-
-You can choose to perform any of the two approaches(or some other methods) to generate the extractive summary of the entire book. Generating the extractive summary hugely decreases the context length eliminating repeatitive chunks/less relevant chunks from the original document, thus making it easier for us to pass the extracted information entirely to the LLM. Now, let's dive into the coding part and see how it can be done. I will be using a bert-extractive-summarizer library for the extractive summarization. It is a clustering based approach after vectorizing the chunks using a BERT styled encoder.
+The [bert-extractive-summarizer library](https://github.com/dmmiller612/bert-extractive-summarizer) exposes this through a small interface. The `ratio` argument controls the approximate proportion of sentences selected. It is not a token budget, and it does not say that the retained text contains that fraction of the book's information.
 
 ```python
 from summarizer import Summarizer
 
-text = ""
-for page in pdf_reader.pages:
-    text += page.extract_text() + "\n\n"
-extractive_summary = extractive_summarization(text, ratio=0.2)
-
-PROMPT_TEMPLATE = """[INST] <<SYS>>
-Below is an instruction that describes a task.
-Write a response that appropriately completes the request.
-<</SYS>>
-You are given a extractive summary of a book as follows:
-{extractive_summary}
-Now, generate a well-written summary such that it describes
-the contents of the book in a coherent manner.
-Try to be as descriptive as possible.[/INST] """
-
-query = PROMPT_TEMPLATE.format(extractive_summary=extractive_summary)
-data = {"query": query, "tokens": 700}
-response = requests.post(model, json=data)
-summary = eval(response.text)
-print(response)
+extractor = Summarizer()
+text = "\n\n".join(page_text for page_text in pages if page_text.strip())
+selected_text = extractor(text, ratio=0.2)
 ```
 
-## Combined Approach
-The recursive approach, while mirroring a human reading process, encounters a significant drawback when dealing with extensive books or documents. As the number of pages increases, there is a heightened risk of losing crucial information from the initial pages. The model's reliance on storing summaries in a memory block introduces a potential limitation, with the accumulating summaries becoming more susceptible to information degradation over an extended reading span. This drawback is particularly pronounced in the context of lengthy books, where the sheer volume of information can overwhelm the model's ability to retain and consolidate key insights from the entire document.
+After extraction, we still need to count tokens before sending `selected_text` to the generator. Twenty percent of a very large book may remain too long. The writing prompt should ask the model to connect the selected material without filling gaps from its own knowledge. If two selected passages seem disconnected, retaining their section labels or nearby sentences may help more than asking the model to make the prose sound coherent.
 
-On the other hand, extractive summarization has its own set of limitations. The approach may result in missing essential information since it selects only one chunk from each cluster of related content. Additionally, the rigid nature of extractive summarization, where chunks are chosen based on predetermined criteria, forces the user to set a ratio for length control. If the document is substantial and the ratio is set too conservatively, there's a risk of losing critical details. This trade-off between length control and information retention presents a challenge, especially when dealing with large and diverse textual datasets. In light of these considerations, a hybrid approach that combines elements of both recursive and extractive summarization emerges as a more balanced strategy, allowing for comprehensive coverage while addressing the limitations of individual methods.
+## Combining the methods by chapter
 
-Let's see how we can do this.
+Applying one extractor to the entire book can allow a long, repetitive chapter to dominate the selection. A chapter-level pipeline gives each part of the book an explicit place in the summary. First split the source into chapters, retaining their titles and page ranges. Select passages within each chapter, write a chapter summary from those passages, and then combine the chapter summaries in order. The final combination can use the same rolling update described earlier.
 
-![combine](https://github.com/spraphul/blog/blob/gh-pages/_posts/combine.png?raw=true)
+![Chapters are processed separately through extraction and summarization, then their summaries are combined in source order]({{ site.baseurl }}/img/technical/book-summary/chapter-pipeline.svg)
 
-While the diagram above should be self explanatory, let me go through the steps:
-- We first split the book chapterwise
-- Then extractive summaries for each chapter is generated
-- Then, we generate abstractive summaries from each of the extractive summaries in the previous step
-- At last we are left with a condensed form of the book and can levarage the recursive approach which minimises the information loss and generate the final summary of the book.
+This arrangement makes intermediate outputs inspectable. If the final summary misses a chapter's central argument, we can check whether the extractor omitted the relevant passage, the chapter summarizer misunderstood it, or the final merge discarded it. Those failures need different fixes. Adding more tokens to the final request will not recover a passage that was removed at the first stage.
 
-## Conclusion
-By leveraging extractive summarization to distill key information efficiently and employing recursive techniques to maintain context and coherence, a hybrid approach can strike a balance between comprehensiveness and efficiency. As technology continues to evolve, refining these methods and exploring innovative strategies will undoubtedly enhance our ability to distill the essence of lengthy texts, making the world of information more accessible and manageable.
+I would keep a small structured record for each chapter: its title, source range, selected passages, summary, and any unresolved names or references. For fiction, character relationships and turning points deserve explicit attention. For a technical book, definitions, assumptions, and the conditions under which a result applies are often more valuable than a collection of memorable sentences. The extraction budget should follow what the summary is for, rather than giving every page the same compression ratio.
 
-## References
-- https://huggingface.co/meta-llama/Llama-2-7b-chat-hf
-- https://web.eecs.umich.edu/~mihalcea/papers/mihalcea.emnlp04.pdf
-- https://arxiv.org/pdf/1906.04165.pdf
+## Checking what survived
+
+A readable output is only the beginning of the evaluation. Take a sample of factual statements from the summary and locate their supporting passages. Then check coverage in the other direction: choose important points from the book and see whether the summary preserves them. The first check catches unsupported claims; the second catches omissions. They answer different questions, so neither replaces the other.
+
+For a practical comparison, I would run the rolling, extractive, and chapter-level approaches on the same books with the same final length budget. Alongside source support and coverage, record the total input and output tokens, request count, and elapsed time. The chapter pipeline may allow some parallel work, whereas a rolling summary depends on the preceding response. Those are useful engineering differences, but quality still has to be checked against the source. The goal is a shorter account that preserves the book's important relationships, not merely a fluent piece of text about the same subject.

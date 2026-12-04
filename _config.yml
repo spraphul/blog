@@ -34,3 +34,4 @@ exclude:
   - README.md
   - readme.md
   - license.md
+  - figure_sources

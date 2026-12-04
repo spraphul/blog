@@ -3,35 +3,16 @@ layout: default
 ---
 <div class="journal-shell">
   <header class="journal-intro">
-    <p class="eyebrow">The notebook of Praphul Singh</p>
+    <img class="profile-photo" src="{{ '/circle-cropped.png' | relative_url }}" alt="Praphul Singh" width="104" height="104">
     <h1>Learn &amp; Share</h1>
-    <p class="journal-description">Notes on machine learning, building things,<br class="desktop-break"> and everything in between.</p>
   </header>
   <div id="posts">
     {% for post in paginator.posts %}
-    {% assign cover = site.data.covers[post.slug] %}
-    {% if paginator.page == 1 and forloop.first %}
-    <article class="featured-post{% unless cover %} featured-post-text{% endunless %}">
-      {% if cover %}<a class="featured-image" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true"><img src="{{ cover.image | relative_url }}" alt="" fetchpriority="high" width="900" height="600"></a>{% endif %}
-      <div class="featured-copy">
-        <p class="eyebrow">Latest essay</p>
-        <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
-        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-        <p>{% include post-summary.html post=post %}</p>
-        <a class="read-link" href="{{ post.url | relative_url }}">Read the essay <span aria-hidden="true">↗</span></a>
-      </div>
-    </article>
-    <div class="archive-heading"><h2>More writing</h2><span>{{ site.posts.size }} essays &amp; notes</span></div>
-    {% else %}
     <article class="post-row">
+      <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
       <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
-      <div class="post-row-copy">
-        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
-        <p>{% include post-summary.html post=post %}</p>
-      </div>
-      {% if cover %}<a class="post-thumbnail" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true"><img src="{{ cover.image | relative_url }}" alt="" loading="lazy" width="180" height="120"></a>{% else %}<span class="post-row-arrow" aria-hidden="true">↗</span>{% endif %}
+      <p>{% include post-summary.html post=post %}</p>
     </article>
-    {% endif %}
     {% endfor %}
   </div>
   {% include pagination.html %}

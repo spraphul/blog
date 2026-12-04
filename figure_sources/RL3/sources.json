@@ -1,0 +1,24 @@
+{
+  "primary_sources": [
+    {
+      "supports": "DQN replay and target-network construction",
+      "url": "https://www.nature.com/articles/nature14236"
+    },
+    {
+      "supports": "Deep Q-learning formulation",
+      "url": "https://arxiv.org/abs/1312.5602"
+    },
+    {
+      "supports": "Open primary-paper PDF, target network and replay on page 1",
+      "url": "https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/RL3/generate.py",
+  "original_embedded_assets": [
+    {
+      "alt": "RL31",
+      "url": "https://s3-ap-south-1.amazonaws.com/av-blog-media/wp-content/uploads/2019/04/Screenshot-2019-04-16-at-5.46.01-PM.png"
+    }
+  ]
+}

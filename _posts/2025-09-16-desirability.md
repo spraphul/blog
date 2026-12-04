@@ -1,15 +1,9 @@
 ---
 title: Why "Be Desirable" Is the Best Career and Life Advice You’ll Ever Get
 ---
-![abd](https://github.com/spraphul/blog/blob/gh-pages/_posts/desirable.png?raw=true)
-
 I remember a time when the atmosphere at work felt heavy. Rumors of layoffs floated through every hallway and even casual conversations carried a quiet tension. Out of curiosity and maybe a bit of nervousness, I asked my manager what he thought about everything that was happening.
 
-He didn’t answer right away. He paused, thought for a moment, and then said something that stayed with me far longer than I expected.
-
-"I once got this advice, and now I’m giving it to you. If you want to be somewhere or with someone, be desirable."
-
-It sounded simple, almost casual, but the words landed with weight. They echo in my head even now. Over time I realized it wasn’t just a comment about surviving. It was a quiet truth about how to move through work, relationships, and life itself.
+He paused before answering. "I once got this advice, and now I’m giving it to you. If you want to be somewhere or with someone, be desirable." It sounded simple, almost casual, but the words landed with weight. They echo in my head even now. Over time I realized it wasn’t just a comment about surviving. It was a quiet truth about how to move through work, relationships, and life itself.
 
 # What Being Desirable Means to Me
 For me it starts with reliability. When you say you will do something, you follow through, whether it is a project deadline or a promise to meet a friend. It also means bringing a steady, positive energy that calms a room instead of adding noise. And it means staying curious and open to growth, even when change is uncomfortable. These are not grand gestures. They are quiet choices that build a reputation over time.

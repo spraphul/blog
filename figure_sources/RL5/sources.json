@@ -1,0 +1,44 @@
+{
+  "primary_sources": [
+    {
+      "supports": "Clipped surrogate, Figure 1, and combined objective",
+      "url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
+      "supports": "Trust-region constraint",
+      "url": "https://arxiv.org/abs/1502.05477"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/RL5/generate.py",
+  "original_embedded_assets": [
+    {
+      "alt": "kdl",
+      "url": "https://1.bp.blogspot.com/-j0ublUid7NQ/XeQDR333PCI/AAAAAAAAQFg/Y8g0syT7d4EN4fEajGS6D6iLUlTHY_vfwCLcBGAsYHQ/s1600/policy_gradient.pn"
+    },
+    {
+      "alt": "qswkd",
+      "url": "https://miro.medium.com/max/1476/0*S949lemw0fEDVPJE"
+    },
+    {
+      "alt": "dsn",
+      "url": "https://miro.medium.com/max/2350/1*IaBgY-p9fgwupuaB_jUJaA@2x.jpeg"
+    },
+    {
+      "alt": "lsak",
+      "url": "https://2.bp.blogspot.com/-Vy2_aAl-iqs/Xfn_00NK_uI/AAAAAAAAQNk/R_cSS92W2ZgSKOQTh-g7-Dbd9W6a7WLYQCLcBGAsYHQ/s1600/Screenshot%2B2019-12-18%2Bat%2B3.56.09%2BPM.png"
+    },
+    {
+      "alt": "dejs",
+      "url": "https://i.stack.imgur.com/zt9mz.png"
+    },
+    {
+      "alt": "hmjs",
+      "url": "https://media.arxiv-vanity.com/render-output/1627307/f9.jpg"
+    },
+    {
+      "alt": "sjdkj",
+      "url": "https://miro.medium.com/max/1922/1*T0D50EPz-oqGDn55uHv9IA.png"
+    }
+  ]
+}

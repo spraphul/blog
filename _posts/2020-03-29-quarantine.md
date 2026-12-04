@@ -1,75 +1,31 @@
 ---
-title : Being into Quarantine
+title : Being in Quarantine
 ---
 
-* TOC
-{:toc}
+When the message from my company's CEO arrived, announcing that working from home was now mandatory, I understood the reason for it. I also had no idea how to make it work for me. My days had a familiar structure, and I had grown used to depending on it. Alongside the uncertainty about work, I was worrying about the gym and the prospect of gaining weight while sitting at home. These were small, ordinary concerns in the middle of a much larger emergency, but they were the first ways the change became real to me. Then the country went into lockdown, and the possibility of returning to my usual routine moved further away.
 
-When the entire world was shaken by the terror of a pandemic, I got an obvious notification from the 
-CEO of my company stating the mandatory policy of working from home. Now for a guy like me, who just 
-does not know how to work from home, it was a soul shattering news. I was worried more about the gym 
-and the ideas of inadvertently bulking my body started to haunt me. To support the claim, the entire 
-country was locked down to prevent the spread of the virus. For the first two days, it seemed like a 
-pleasing vacation season and I was busy completing my uncompleted stuffs on the Netflix. But after 
-that, I just wanted nothing but to figure out a reason to be on the Earth itself. I started feeling 
-like a futile creature yawning all the day. Fortunately, I figured out the situation and thought of 
-doing something which I was not getting time for before. 
+For the first two days, being home felt almost like a holiday. I caught up on things I had left unfinished on Netflix and enjoyed having time that did not already belong to something else. That feeling wore off surprisingly quickly. The hours began to stretch, and I found myself yawning through days that I had expected to enjoy. I wanted something to look forward to beyond finishing another episode. Having more time had exposed how little thought I had given to using it outside the routine I already knew.
 
-![sknj](https://media.graytvinc.com/images/810*607/coronavirus14.jpg)
+## Finding something to return to
 
-Few of the things which struck my head were to start reading some books, syncing up with my old 
-buddies over video calls, reading some new research papers, spending more time with my family
-(again with the video calls), etc. So, in the due sections, I will be drawing some insights from 
-my experiences of the past few days. The books I chose were, "THE COURAGE TO BE DISLIKED" BY Ichiro 
-Kishimi and Fumitake Koga, and Angela Duckworth's "GRIT, THE POWER OF PASSION AND PERSEVERANCE".
+I began thinking about the things I had kept postponing: books, research papers, longer conversations with friends, and more time with my family. None of these was a new ambition. They were the familiar interests that kept losing their place in a busy week. With the usual schedule interrupted, I had a chance to give some of them more attention. Reading felt like a reasonable place to begin, partly because it offered something to stay with when the days were becoming difficult to distinguish from one another.
 
-![ehj](https://d3525k1ryd2155.cloudfront.net/h/385/148/1238148385.0.m.jpg)
+The two books I picked were *The Courage to Be Disliked* by Ichiro Kishimi and Fumitake Koga, and Angela Duckworth's *Grit: The Power of Passion and Perseverance*. They approached different questions, but both gave me a way to think about my response to the situation. I was looking for ideas I could sit with and examine, especially while my own thoughts were circling around everything I could no longer do.
 
-![ejhj](https://i.pinimg.com/originals/72/ca/d4/72cad4c66afbefc20d6f126d7a3aec37.jpg)
+What interested me in *The Courage to Be Disliked* was its emphasis on how we interpret our circumstances and how those interpretations influence our choices. The circumstances themselves were clear enough: I was at home, away from my family, and uncertain about how long this would last. Within those limits, I still had decisions to make about my days. I found the book's discussions of relationships, comparison, and the courage to change useful as prompts for reflection. They encouraged me to look at the habits and explanations I relied on, including the easy explanation that I never had enough time.
 
-In the first book, I came across an interesting way of looking at the world. So basically it is based 
-on a psychology which tries to explain the subjective nature of human's thought process. 
-The nature of the world depends on how you subjectify it. The real world is pretty simple and we 
-try to make it more complicated by looking at it in different ways. It also describes that anyone in 
-the world can change and that depends on the courage of the person to leave its present state. A strong
-claim made in this book is that every problem which a person has is some kind of interpersonal relationship 
-problem. It beautifully explains how a sense of inferiority can be used to improve oneself and it also 
-distinguishes it from inferiority complex which is a when a person starts using some kind of excuse to avoid 
-improving itself and then finally falls in a extreme state called superiority complex. One should definitely be 
-reading this book.
+I am still reading *Grit*, and its attention to perseverance has stayed with me. It is easy to admire someone's achievement and describe it as talent without thinking much about the effort behind it. Duckworth's examples made me more interested in that effort: the repeated work, the patience, and the willingness to continue when progress is less exciting than the original ambition. For my own small adjustment to life at home, that was an encouraging thought. I could begin with something manageable and return to it the next day, even while the larger situation remained unresolved.
 
+## Conversations across the distance
 
-In the latter one, Angela Duckworth, a psychologist explains how a "strived" person ultimately wins the 
-final race over the "talented" one. It explains the importance of perseverance and grit in the process of 
-accomplishing a goal by giving very beautiful examples. It also explains that whenever, we are unable to explain 
-or undertand the process of a person who accomplishes something big, we term the magic behind that as the person's 
-talent. I am still into the book and I loved the way it is drafted.
+I also caught up with two close friends over video calls. One conversation moved toward the relationship between skill and passion. We talked about the different positions a person might occupy: being interested in something without yet being good at it, or becoming competent at work that no longer feels especially compelling. Thinking about how someone might move between those positions gave our discussion a useful direction. It made self-improvement feel more specific than the vague instruction to become better at everything.
 
+With the other friend, the conversation was about the pandemic itself, the measures being taken, and what else might be needed. I did not come away with a solution to the situation. I appreciated having someone with whom I could talk through the uncertainty. The two conversations were different, but both brought other voices into days that had begun to feel repetitive. They also reminded me how much I had missed making room for an unhurried conversation with people I already knew well.
 
-I synced up with two of my close friends and while one discussed the trade offs between the skills and 
-passion of a person and how can we move from one quadrant to the other for the sake of self-improvement, 
-the other one talked about the current pandemic and the steps taken and the steps that should be taken in 
-order to control the situation.
+The calls with my parents have meant a great deal to me too. My mother has been giving me cooking lessons from a distance, helping me make food that feels like home even though I am far away. I still miss my parents badly. Learning from her gives those calls something we can do together, and it brings a familiar part of family life into a very unfamiliar period. A conversation about cooking can be a small comfort when being together is out of reach.
 
-![dekj](https://i1.wp.com/www.queercents.com/wordpress/wp-content/uploads/2007/04/gridcombo.gif)
+## A different shape to the day
 
-![ahj](https://i.ytimg.com/vi/fXrPvld4q-0/maxresdefault.jpg)
+Being at home is gradually feeling less empty. I have begun to find more space for thoughts that were difficult to express when I was tired from the usual schedule. Reading, talking to friends, and learning to cook have given the days some shape. I am still adjusting, and I cannot turn a few better days into a lesson about how everyone should handle this period. These are simply the things that have helped me feel more engaged with my own life while so much of it is on hold.
 
-I am able to spend some more time with my parents. My mom is giving me some delicious cooking lessons 
-and I am enjoying the homely food despite being far from them(though I miss them badly). 
-
-![skl](https://www.psychologies.co.uk/sites/default/files/styles/psy2_page_header/public/wp-content/uploads/2013/04/family.gif)
-
-Being at home all the day is slowly turing out to be more productive and turing its face from the mundane 
-ways. I am able to put my thoughts more clearly now, which were previously difficult to be expressed because 
-of the tiring schedule.
-
-From the climate perspective, the air seems fresher than before. The nature is balancing itself. 
-Pollution level has reduced. People are cooperating by socially distancing themselves instead of clashing with each other in the name of religions. World is unified. 
- 
-![skj](https://www.gannett-cdn.com/presto/2020/03/13/USAT/2e79fc5f-d2ad-4a62-8d02-e23bfd0b7600-RectThumb_SocialDistancing.png)
-
-It is, without a doubt a very difficult time for the human race. While being in quarantine is absolutely needed and difficult for some, if we use the time doing the things we loved and did not have time to look at them lately and managing our schedule
-smartly, we can end up being happy and productive despite not being in the usual zone.
-
-## Stay Distant, Stay Clean, Stay Safe
+As I write this in March 2020, there is still a great deal I do not know about what comes next. For now, I want to keep making time for these modest sources of interest and connection. I can read a little further, call someone I miss, or try what my mother has taught me. Those choices make the distance easier to bear and give me something worthwhile to return to tomorrow.

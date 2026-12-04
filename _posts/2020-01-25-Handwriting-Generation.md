@@ -2,146 +2,134 @@
 title : Generating Handwritten Sequences Using LSTMs and Mixed Density Networks
 ---
 
-* TOC
-{:toc}
+A handwriting generator must choose a plausible continuation of a pen trajectory. Predicting only the average next position is often insufficient: at a junction, several directions may be valid, and their average may correspond to none of them. Alex Graves's [Generating Sequences With Recurrent Neural Networks](https://arxiv.org/abs/1308.0850) addresses this problem by combining a recurrent network with a mixture density output. The recurrent state represents the history; the output distribution represents several possible next movements.
 
-As everyone comes up with a resolution at the start of the year, I would be trying to be more infrequent in my blog postings😀. As it has been over a month, I thought of spilling some words here 😀. In this blog, we will be discussing about an interesting paper on [Generating Sequences With Recurrent Neural Networks](https://arxiv.org/abs/1308.0850) proposed by Alex Graves(DeepMind). I will also be implementing the paper using Tensorflow and Keras. 
+Here I consider unconditional generation: the model learns patterns in stroke sequences and produces new trajectories without being told which text to write. This is distinct from the paper's text-conditioned handwriting synthesis. My small implementation explores the distributional idea, rather than reproducing the full experimental system.
 
-#### Problem Definition 
-The dataset here is in the form of mathematical representation of handwritten strokes. So a point in the stroke sequence is a vector of length=3. First value is a binary digit denoting whether the pen lifts in the air at the point or not. Second value is the offset of the x coodinate relative to the previous x-value in the sequence and similarly the third value is the offset in the y coordinate. The problem is, given the dataset, we need a model which can generate handwritten strokes unconditionally(randomly by giving a seed value, just like GANs).
+### Why predict a distribution?
 
-#### Mixed Density Networks
-Before moving into the implementation part, I would like to discuss about a special kind of network called MDNs or Mixed Density Networks. The goal of a supervised problem is to model a generator or a joint probability distribution over the features and the labels. But in most of the cases the distributions are considered to be time-invariant such as in the cases of image or text classification. But when the probability distribution itself is non-stationary as in cases like handwritten strokes or say path coordinates of a car, normal neural networks perform very badly there. Mixed Density Networks assume the dataset to be a mixture of various distributions and tends to learn the statistical parameters of those distributions resulting in better performance. **CONFUSED?** 
+A stroke sequence can be stored as triples $$x_t=(b_t,\Delta x_t,\Delta y_t)$$. The two offsets describe movement relative to the preceding point, while $$b_t=1$$ marks a pen lift after that point. This is the storage order used here; the meaning of the three fields matters more than their arrangement. Drawing the sequence requires accumulating the offsets and breaking the line at pen lifts.
 
-![nkdsj](https://media2.giphy.com/media/3o7btPCcdNniyf0ArS/giphy.gif)
+The reason to use a mixture is multimodality, not an assumption that ordinary neural networks require time-invariant data. Squared-error regression estimates a conditional mean. When two quite different outcomes are plausible, that mean can lie between them. A familiar geometric example is an arm with two links: the same endpoint may be reached with the elbow above or below the line to the target.
 
-Okay fine, we are going to get into more details.
+![Two unit-link arms reach the same endpoint through elbows at coordinates (0.6, 0.8) and (0.6, -0.8).]({{ '/img/technical/handwriting/two-solutions.svg' | relative_url }})
 
-Let us take an example shown in the figure below:
+*An analytic illustration of a multimodal inverse problem, motivated by [Bishop's mixture density network report](https://publications.aston.ac.uk/id/eprint/373/1/NCRG_94_004.pdf). The two configurations are constructed geometrically; this is not a learned prediction or experimental result.*
 
-![dkjsk](https://1.bp.blogspot.com/-42_9dzRFUmU/Xi6YDF_CQlI/AAAAAAAAQis/5_w4hOE-qmAWyU2cJrpgb8SvOzDhGPEHgCLcBGAsYHQ/s1600/Screenshot%2B2020-01-27%2Bat%2B1.27.03%2BPM.png)
+A mixture density network lets a neural network predict the parameters of a conditional probability distribution. For handwriting, Graves uses a mixture of correlated bivariate Gaussians for the displacement and a Bernoulli distribution for the pen-up event. The recurrent network changes these parameters as the stroke history develops.
 
-In the first figure, given the Θ1 and Θ2, when asked about predicting the position of robotic arm, we have a unique solution. Now, look at the second figure, the problem has been reversed. Given the x1 and x2, when asked about predicting the Θ parameters, we get two solutions. In most of the cases, we get a problem like the first figure where the data distribution can be assumed to come from a single gaussian distribution. While for the case like the second figure, if we use the conventional neural networks, it does not go down well with the performance. I will tell you why, shortly.
+### From recurrent state to the next stroke
 
-It is not that neural networks having mean squared losses or cross entropy losses do not consider the (mixture of distributions) thing. It considers that thing, but gives a resulting distribution which is the mean of all those mixtures and this [paper](https://publications.aston.ac.uk/id/eprint/373/1/NCRG_94_004.pdf) suggests that we do not need the mean and instead the most probable mixture component to model the statistical parameters. And thus **MDN** comes into picture.
+An LSTM maintains a cell state through additive updates controlled by gates. In a standard version without peephole connections, the input, forget and output gates are sigmoid functions of the current input and previous hidden state. If $$g_t$$ is a candidate cell update, its core state equations are
 
-##### How does it look like?
+$$
+c_t=f_t\odot c_{t-1}+i_t\odot g_t,
+\qquad
+h_t=o_t\odot\tanh(c_t).
+$$
 
-So MDN is nothing but a neural network predicting the statistical parameters instead the probabilities for the classes or values for a regression problem. Let us assume the data to be a mixture of **M** normal distributions, so the final prediction will be **M** probabilities weights for the mixtures, **M** mean values and **M** variances. And while sampling we take the parameters of the most probable mixture component. We will talk more about the structure and implementations later.
+Graves's system uses a more detailed recurrent architecture; the two ordinary Keras LSTM layers below are a simplified implementation. They preserve temporal causality: a prediction at position $$t$$ may depend on preceding strokes, but not on a final state computed from the rest of the training sequence.
 
+![A recurrent history produces Gaussian-mixture parameters and a pen-up probability, from which the next stroke is sampled and fed back.]({{ '/img/technical/handwriting/recurrent-mixture.svg' | relative_url }})
 
-#### Long Short Term Memory Networks
-![skn](https://www.researchgate.net/profile/Ron_Hoory/publication/267154161/figure/download/fig2/AS:614220395737088@1523452962264/LSTM-gate-with-peephole-connections-showing-the-internal-structure-and-relation-between.png)
+*The sampling loop follows the distributional construction in Graves's paper. Training evaluates the observed next stroke under the predicted distribution; generation samples a new stroke.*
 
-While it is not a new thing, I may expect some new people. So I will give a basic idea about LSTMs here. So, LSTMs are nothing but a special kind of neural network having three gates, input, foget and output gates respectively. The most important thing in a LSTM cell is its memory C shown in the figure above.
+For $$M$$ mixture components, the output contains $$6M+1$$ real numbers: one pen-up logit and, for every component, a mixture logit, two means, two log standard deviations and a correlation parameter. The transformations impose the required constraints:
 
-**Forget Gate:** A LSTM cell will output the hidden state and the memory of its cell which fed to the cell next to it. A forget gate decides the amount of the information from the previous memory to be passed into the current cell. It basically takes the previous output and current input and outputs a forget probability.
+$$
+\pi_j=\operatorname{softmax}(a)_j,\qquad
+\sigma_{x,j}=\exp(s_{x,j}),\qquad
+\sigma_{y,j}=\exp(s_{y,j}),\qquad
+\rho_j=\tanh(r_j),\qquad
+e=\operatorname{sigmoid}(u).
+$$
 
+The means $$\mu_{x,j}$$ and $$\mu_{y,j}$$ remain unrestricted. Applying a sigmoid to them would confine the predicted offsets to positive values below one and prevent the model from representing ordinary movements in both directions. Standard deviations must be positive; correlations must lie between −1 and 1. The mixture weights are nonnegative and sum to one.
 
-**Input Gate:** It takes the same inputs as the forget gate and outputs a probability which decides the amount of information of the cell state which contributes to its memory.
+With the recurrent history implicit in these parameters, the next-stroke density is
 
-**Output Gate:** It again takes the same inputs as above and gives a probability which predicts a probability to decide the amount of information to be passes to its next cell.
+$$
+\begin{aligned}
+p(b,\Delta x,\Delta y)
+={}&e^b(1-e)^{1-b}\\
+&\times\sum_{j=1}^{M}\pi_j
+\mathcal N_2\!\left(
+\begin{bmatrix}\Delta x\\\Delta y\end{bmatrix};
+\boldsymbol\mu_j,\boldsymbol\Sigma_j
+\right),
+\end{aligned}
+$$
 
-LSTMs are quite good at handling sequential inputs like texts, time-series datasets or stroke datasets discussed earlier and give a robust feature vector for a sample data sequence. Alex Graves thus proposes to use them for the handwritten strokes to find a feature vector for a stroke sequence which is then fed to a MDN network to find the statistical parameters as shown in the figure below:
+where
 
-![sdj](https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcSeMnFwFRfMNTSxP4gaEML7zf0yHCgKKmKr4nRCbwaQ91Txq3kO)
+$$
+\boldsymbol\Sigma_j=
+\begin{bmatrix}
+\sigma_{x,j}^{2} & \rho_j\sigma_{x,j}\sigma_{y,j}\\
+\rho_j\sigma_{x,j}\sigma_{y,j} & \sigma_{y,j}^{2}
+\end{bmatrix}.
+$$
 
+The training objective is the negative logarithm of this density, summed over observed next strokes. Taking the logarithm after summing the mixture densities is essential: each observed displacement can be explained by any component. Selecting one component before computing the loss would optimize a different objective.
 
-I hope we are now good to get into the implementation part. I will use Keras to create the network and Tensorflow at its backend to define the loss function.
+### A compact implementation
 
-It is assumed that the x and y point offsets follow mixture of bivariate normal distributions and the penlifts follow a bernoulli distribution(obvious, right?). I will demostrate the solution using a mixture of 2 bivariate normal distributions and bernoulli distribution can be parametrized by a single probability value, right? 
+The model below predicts parameters at every time step. Two components retain the size of my original example. Larger mixtures offer more flexibility, but their usefulness depends on data, optimization and evaluation.
 
-Oh! I forgot to tell you about the loss function. It is defined by the equation given below:
-
-![wskdk](https://1.bp.blogspot.com/-lojawOMZYVk/Xi6sZ5ewj9I/AAAAAAAAQi4/IhkcFJBnmrwchxcPa0NiZLj1FWVwiOIHgCLcBGAsYHQ/s1600/Screenshot%2B2020-01-27%2Bat%2B2.54.14%2BPM.png)
-
-where π is the probability of mixture components and e is the probability of the end of stroke which parametrizes the bernoulli distribution.
-
-Now let us do the task we are hired for 😮....🤫....😃 Code Code Code:
-
-The input will be a sequence of 3 length vectors and output of each point is the next point in the stroke sequence like shown in the figure below:
-
-![wsld](https://image.slidesharecdn.com/rnnerica-180423124525/95/rnn-and-its-applications-31-638.jpg?cb=1524487703)
-
-
-#### Model(LSTM + MDN)
-```python
-import numpy as np
-import numpy
+~~~python
 import tensorflow as tf
-import tensorflow.keras as keras
-import tensorflow.keras.backend as K
-import keras.layers.Input as Input
-import keras.layers.LSTM as LSTM
-from tensorflow.keras.models import Model
 
-# nout = 1 eos + 2 mixture weights + 2*2 means \
-# + 2*2 variances + 2 correlations for bivariates
+def build_model(nmix=2):
+    inputs = tf.keras.Input(shape=(None, 3))
+    hidden = tf.keras.layers.LSTM(400, return_sequences=True)(inputs)
+    hidden = tf.keras.layers.LSTM(400, return_sequences=True)(hidden)
+    raw = tf.keras.layers.Dense(6 * nmix + 1)(hidden)
+    return tf.keras.Model(inputs, raw)
+~~~
 
-def build_model(ninp=3, nmix=2):
-    inp = Input(shape=(None, ninp), dtype='float32')
-    l,h,c = LSTM(400, return_sequences=True, \
-    return_state=True)(inp)
-    l1 ,_,_= LSTM(400, return_sequences=True, \
-    return_state=True)(l, initial_state=[h,c])
-    
-    output = keras.layers.Dense(nmix*6 + 1)(l1)
-    model = Model(inp,output)
-    
-    return model
-```
+The loss must preserve both batch and time dimensions. Indexing the predictions with <code>pred[0]</code> silently discards every example except the first. The following calculation instead returns one loss per example and time step, allowing padded positions to be excluded with sample weights or an explicit mask.
 
+~~~python
+import math
 
-#### Loss Function
+def mixture_loss(nmix=2):
+    def loss(y_true, raw):
+        # Targets: [pen_up, dx, dy]. Leading axes are batch and time.
+        e_logit = raw[..., 0]
+        pi, mux, muy, logsx, logsy, corr = tf.split(
+            raw[..., 1:], 6, axis=-1)
+        logsx = tf.clip_by_value(logsx, -7., 7.)
+        logsy = tf.clip_by_value(logsy, -7., 7.)
+        rho = tf.clip_by_value(tf.tanh(corr), -.999, .999)
 
-```python
-def seqloss():
-    def pdf(x1, x2, mu1, mu2, s1, s2,rho):
-        norm1 = tf.subtract(x1, mu1)
-        norm2 = tf.subtract(x2, mu2)
-        s1s2 = tf.multiply(s1, s2)
-        z = tf.square(tf.div(norm1, s1)) + \
-            tf.square(tf.div(norm2, s2)) - \
-            2 * tf.div(tf.multiply(rho, tf.multiply(norm1, norm2)), s1s2)
-        negRho = 1 - tf.square(rho)
-        result = tf.exp(tf.div(-z, 2 * negRho))
-        denom = 2 * np.pi * tf.multiply(s1s2, tf.sqrt(negRho))
-        result = tf.div(result, denom)
-        return result
-        
-    def loss(y_true, pred):
-    
-        prob = K.sigmoid(pred[0][:,0]); pi = K.softmax(pred[0][:,1:3])
-        
-        x = y_true[0][:,1]; y = y_true[0][:,2]; penlifts = y_true[0][:,0]
-        
-        m11 = K.sigmoid(pred[0][:,3]); m12 = K.sigmoid(pred[0][:,4])
-        s11= K.exp(pred[0][:,5]); s12 = K.exp(pred[0][:,6])
-        rho1 = K.tanh(pred[0][:,7])
-        pdf1 = tf.maximum(tf.multiply(pdf(x, y, m11, m12, s11, s12, rho1),pi[:,0]), K.epsilon())
-        
-        for i in range(1,2):
-            m11 = K.sigmoid(pred[0][:,3+5*i]); m12 = K.sigmoid(pred[0][:,4+5*i])
-            s11 = K.exp(pred[0][:,5+5*i]); s12 = K.exp(pred[0][:,6+5*i])
-            rho1 = K.tanh(pred[0][:,7+5*i])
-            pdf1 += tf.maximum(tf.multiply(pdf(x, y, m11, m12, s11, s12, rho1),pi[:,i]), K.epsilon())
-
-        
-        loss1 = tf.math.reduce_sum(-tf.log(pdf1))
-        pos = tf.multiply(prob, penlifts)
-        neg = tf.multiply(1-prob, 1-penlifts)
-        loss2 = tf.math.reduce_mean(-tf.log(pos+neg))
-        final_loss = loss1+loss2
-        
-        return final_loss
-
+        zx = (y_true[..., 1:2] - mux) * tf.exp(-logsx)
+        zy = (y_true[..., 2:3] - muy) * tf.exp(-logsy)
+        one_minus_rho2 = 1. - tf.square(rho)
+        z = tf.square(zx) + tf.square(zy) - 2. * rho * zx * zy
+        log_normal = (
+            -math.log(2. * math.pi) - logsx - logsy
+            - .5 * tf.math.log(one_minus_rho2)
+            - z / (2. * one_minus_rho2)
+        )
+        log_xy = tf.reduce_logsumexp(
+            tf.nn.log_softmax(pi, axis=-1) + log_normal, axis=-1)
+        pen_loss = tf.nn.sigmoid_cross_entropy_with_logits(
+            labels=y_true[..., 0], logits=e_logit)
+        return -log_xy + pen_loss
     return loss
-```
+~~~
 
-I trained the model for 2 epochs on a small dataset of strokes stochastically because the lengths of strokes were varying. The results I got looks like the one shown below:
+This form computes the mixture in log space to avoid underflow. The clipping limits are numerical safeguards chosen for this illustrative implementation, not mathematical requirements of the model. They should be reconsidered alongside the scale of the training offsets. Inputs and targets must be shifted by one stroke: the network reads the sequence up to a point and is scored on the following point. Padding must contribute neither displacement loss nor pen-up loss.
 
-![sdjk](https://1.bp.blogspot.com/-cMyEoTD3eRc/Xi60ck0k5HI/AAAAAAAAQjE/ziQZUDb8_cQUuSPB67rZJl5fiOPUZ8y_QCLcBGAsYHQ/s1600/unconditional2.png)
+During generation, first draw a component index from the categorical distribution $$\pi$$, then draw a displacement from that component's bivariate Gaussian and a pen-up flag from its Bernoulli distribution. Feed the sampled triple into the next recurrent step. Always choosing the largest mixture weight removes one source of variation and is not equivalent to sampling the learned distribution.
 
-I suppose if you increase the number of mixtures and dataset and epochs collectively or individually, you will get better results. I hope the blog was an enjoyable read and please reach out to me if you have any doubts or suggestions.
+### The small training run
 
-**Keep Learning, Keep Sharing**
+In the original experiment, I trained for two epochs on a small collection of variable-length stroke sequences. The sample below comes from that early trial. The code above is a reference implementation of the model structure, rather than a reproduction of that saved run.
+
+<figure class="recorded-result">
+<img src="{{ '/img/technical/handwriting/historical-two-epoch.png' | relative_url }}" alt="Stroke sample after two training epochs" loading="lazy" />
+<figcaption>Stroke sample from the original two-epoch training run.</figcaption>
+</figure>
+
+The sample is still rough and fragmented. To judge whether further training helps, I would compare held-out sequence likelihood and inspect generated samples at several checkpoints. Changing the amount of data or the number of mixture components would need the same comparison. The experiment's main lesson is the modeling choice: a recurrent state can describe the past while a probability distribution leaves room for several plausible futures.

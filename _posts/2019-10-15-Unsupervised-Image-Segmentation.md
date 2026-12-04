@@ -1,115 +1,62 @@
 ---
 title : Unsupervised Image Segmentation
 ---
-```console
-So, Just adding to the regular "Learn and Share" blog thread,
-we will go through the topic of Unsupervised Image Segmentation
-in this blog.
-```
 
-### What is segmentation?
-```console
-So, what exactly is image segmentation? We will understand that 
-through an image given below:
-```
+Segmentation assigns a label to each pixel, turning an image into regions that can be compared or interpreted. Those labels need not always mean the same thing. A cluster label might group pixels with similar appearance without identifying the object they belong to. A semantic label, such as road or building, has a meaning established by supervision. This distinction matters when asking whether a method is “unsupervised”: learning regions within one unlabelled image is a different problem from transferring a semantic model to an unlabelled collection.
 
-![uis1](https://1.bp.blogspot.com/-0l4Yg8wMBK8/XSYpyI0QxtI/AAAAAAAAOIM/XyNyub0bdAUym7iK-mf1mg8KKacfh2xmACLcBGAs/s1600/images.jpg)
+Ordinary supervised semantic segmentation uses dense pixel annotations. Bounding boxes alone do not provide that supervision, since they describe an object's extent without assigning every enclosed pixel to its class. Producing dense annotations is expensive, which motivates both methods considered here. The first constructs its own provisional labels; the second makes use of labels from another domain.
 
-```console
-As, you can see from the picture, segmentation can be understood
-as grouping the pixels together which have similar attributes. 
-The attributes can be colour, brightness, intensity etc. Thus, 
-it can be seen that the pixels describing the cat have been given
-the same category, and so is for the pixels describing the grass, 
-cow, trees respectively.
-```
+### Learning a partition within one image
 
-### How to do segmentation?
-```console
-As study in machine learning has advanced this far, we have many
-methods for this problem. So, generally we have a dataset containing
-images and we also have the annotations of each image containing the 
-label and boundary boxes for each object in the image file. Using the
-annotations, we can train the dataset on a deep learning network to 
-learn to predict the segmentation of a newly given image.
-```
+In [Kanezaki's 2018 method](https://kanezaki.github.io/pytorch-unsupervised-segmentation/ICASSP2018_kanezaki.pdf), a convolutional network produces a feature vector at each pixel. A classifier maps these features to channel responses, and an argmax assigns a provisional cluster identity. The network and its provisional labels are then improved together. This is a self-training loop, rather than a separate k-means procedure applied to fixed CNN features.
 
+The difficulty is that a network can easily agree with its own arbitrary predictions. The method therefore imposes structure on the labels. Superpixels, computed before training, group nearby pixels with similar appearance; the most frequent provisional label within each superpixel becomes the target for its pixels. Batch normalization of the response channels encourages the network to use multiple labels instead of assigning everything to one cluster. The resulting partition is shaped by both learned appearance and local continuity.
 
-### But, what if the annotations are not given?
-```console
-This type of problems can be put in the category of unsupervised learning.
-So, we are going to discuss two methods to segment an image if we have an 
-unsupervised dataset.
-```
+![An unlabelled image produces provisional network labels, which are refined within fixed superpixels and used to update the network.]({{ '/img/technical/unsupervised-segmentation/self-training.svg' | relative_url }})
 
+*Method 1. Reconstructed from Kanezaki's algorithm. The dashed route supplies fixed superpixel regions; the feedback loop updates network parameters from the refined labels.*
 
-### Method 1 : (Based on Back-propagation)
-```console
-Let me first show you the structure of the model and then we will go into 
-the details:
-```
+For pixel $$i$$, let $$p_{\theta,i,k}$$ be the network's probability for cluster $$k$$ and let $$\hat c_i$$ be its current refined label. During a parameter update, the labels are held fixed and the network minimizes
 
-![uis2](https://1.bp.blogspot.com/-VTs9pmoJdcE/XSYxM11DvNI/AAAAAAAAOIY/2XmXZrrFje0TZP3KSRQzn5F68orI_vPrACLcBGAs/s1600/1.png)
+$$
+\mathcal L_{\mathrm{cluster}}(\theta)
+=-\sum_i \log p_{\theta,i,\hat c_i}.
+$$
 
-```console
-Given a RGB image, we can consider every pixel of the image as a 3x1 vector,
-i.e., the [R,G,B] values. So, each pixel of the image is passed through a 
-convolutional neural network to obtain its high level feature vector. These 
-feature vectors can be further used to do k-mean clustering with the help of 
-which we assign labels to each pixel.
+The next forward pass can produce a different set of provisional labels, so label refinement and optimization alternate. Cluster numbers have no inherent semantic meaning: cluster 2 does not consistently mean road across unrelated images. Nor does continuity guarantee that two separate instances receive different labels. A visually plausible partition and a semantic segmentation solve related but distinct tasks.
 
-Let 'x' be the feature vector for a particular pixel in the image and 'f(x)'
-be a function which predicts the cluster label 'c' for the pixel. Now we have 
-three things : 'x',' f(x)' and 'c' which need to be trained. This is done by 
-alternately fixing the parameters for two things and training the third 
-function at a time. For example, if 'c' is being predicted, we keep the parameters
-for 'x' and 'f(x)' constant. The weights or parameters are updated using 
-back-propagation method using stochastic gradient optimiser.
+### Transferring labels across domains
 
+The second approach starts with labelled source images and unlabelled target images. A model trained on synthetic driving scenes, for example, already has supervision for road, vehicle and building, but lighting, texture and camera differences can make its predictions unreliable on real footage. The target task is to retain those categories while reducing the domain gap.
 
-For good segmentation, certain characteristics are required for the cluster label 'c'.
-Instance of any object contains patches of similar texture patterns. So, we should 
-take this in account while performing segmentation. Hence, spatially continuous pixels
-that have similar colour and texture patterns should be grouped together. On the other 
-hand, different object instances should be categorised separately. To facilitate this 
-cluster separation, the number of cluster labels is desired to be large(>2).  
-```
+The architecture shown in the original version of this post comes from [Tsai et al.'s 2018 work on adapting structured output space](https://openaccess.thecvf.com/content_cvpr_2018/papers/Tsai_Learning_to_Adapt_CVPR_2018_paper.pdf). Its discriminator operates on predicted segmentation maps. It does not simply classify the raw input photograph as synthetic or real. Output maps preserve useful spatial relationships between classes even when the appearance of the two domains differs.
 
-### Method 2 : (Domain Adaptation Based)
+![Labelled source images and unlabelled target images share a segmentation network; a discriminator compares their predicted class-probability maps.]({{ '/img/technical/unsupervised-segmentation/output-space-adaptation.svg' | relative_url }})
 
-```console
-In this method, knowledge transfer or domain adaptation is done to close the gap of 
-distributions of source and target domains. Based on the General Adversarial Network, 
-this model consists of two parts:
+*Method 2. A single output-adaptation stage is shown for clarity. The paper also applies adaptation at multiple levels. Each prediction map has one class-probability vector per pixel.*
 
-Segmentation Network to predict the segmentation of the images, and the Discriminator 
-network to tell whether the input image is from source domain or target domain. For example,
-I used the GTA game dataset as the source domain and the IIT Kanpur surveillance dataset 
-as the target domain to train the model.
-```
+The segmenter $$G$$ receives ordinary cross-entropy supervision on source images. The discriminator $$D$$ learns to distinguish source and target prediction maps. In a separate update, the segmenter learns to make target predictions that the discriminator recognizes as source-like. If $$D(P)$$ denotes the probability that a predicted map $$P$$ comes from the source, the two objectives can be written schematically as
 
-**The model architecture is given as follows:**
+$$
+\begin{aligned}
+\mathcal L_D
+&=-\mathbb E_s\log D(G(x_s))
+  -\mathbb E_t\log\!\left(1-D(G(x_t))\right),\\
+\mathcal L_G
+&=\mathcal L_{\mathrm{seg}}(G(x_s),y_s)
+  -\lambda\,\mathbb E_t\log D(G(x_t)).
+\end{aligned}
+$$
 
-![uis3](https://1.bp.blogspot.com/-zHuMVithlWs/XSY4QXb74RI/AAAAAAAAOIo/Wz6CPupeWHE-E6FuddxqrJQo_qqpz3d9gCLcBGAs/s1600/2.png)
+These expressions suppress the discriminator's spatial indices; its output-space loss is accumulated over its locations. They also make the update roles explicit. The discriminator minimizes its own classification error while the segmenter minimizes source segmentation loss and target adversarial loss. Training does not maximize the discriminator's parameters against its own objective. Matching output distributions provides a useful constraint, but it cannot by itself establish that every target pixel has the correct semantic label.
 
-```console
-On the one hand the loss for the segmentation is minimised while simultaneously, the loss
-for the discriminator network is maximised so that it becomes difficult for the discriminator
-network to distinguish between the source and the target domains and thus the segmentation network
-can easily use the transferred knowledge from the GTA dataset(which is labelled) to predict
-the segmentation for the IIT Kanpur dataset.
-```
+### The original experiment
 
-### Results : 
+For the experiment described in this post, I used GTA images as the labelled source and IIT Kanpur surveillance images as the unlabelled target. That is the setup of this implementation, not the dataset pairing reported in Tsai et al.'s paper. The historical comparison below places the input image on the left, Method 1 in the middle and Method 2 on the right.
 
-**Column1 : Input Image** <br/>
-**Column2 : Method1** <br/>
-**Column3 : Method3** <br/>
+<figure class="recorded-result">
+<img src="{{ '/img/technical/unsupervised-segmentation/historical-comparison.png' | relative_url }}" alt="Street scenes and the two segmentation methods" loading="lazy" />
+<figcaption>Original experiment. Left: input images. Middle: unsupervised cluster assignments. Right: domain-adapted semantic predictions.</figcaption>
+</figure>
 
-![uis4](https://1.bp.blogspot.com/-X-PpsiwFG4I/XSY5qEDUIKI/AAAAAAAAOI0/gfHP0g2MuNEi6erpSxqf5yw9aY2SkEKwwCLcBGAs/s1600/3.png)
-
-```console
-I hope the blog was informative enough.
-```
-**Keep Learning, Keep Sharing 😊**
-
+The middle column illustrates a partition of appearance; the right column uses a semantic label space inherited from source supervision. Their colors therefore should not be interpreted as matching class identities. The comparison is qualitative. It illustrates the difference between discovering regions and transferring known categories into a new visual domain. Measuring the size of an improvement would require ground-truth target labels and a common evaluation metric.

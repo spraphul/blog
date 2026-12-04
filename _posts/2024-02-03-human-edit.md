@@ -2,116 +2,88 @@
 title: Aligning LLMs using Human Edits
 ---
 
-* TOC
-{:toc}
+A person editing a generated summary supplies more information than a preference between two answers. The finished text tells us what they wanted to say, while the difference from the draft tells us where the model fell short. A deletion may remove an unsupported claim. An insertion may restore an important detail. Much of the surrounding text can remain useful. If we train only on the finished summary, we keep the desired answer but discard the record of the correction.
 
-There has been some cool progress in Aligning Large Language Models to human preferences, and guess what? It has been found that getting feedback from humans makes model-generated text way better. Now, let's talk about a part of this research: Human Edits. I am going to talk about a technique called Sequence Alignment (un)Likelihood Training (SALT), where they mix both what humans say(through edits int the model's response) and what the machine comes up with during training. They also introduce something called Imitation Edits, where they kind of pretend to have human-edited data by using real summaries from existing training data. This trick helps save on needing a ton of human-edited samples. SALT makes summaries better when you mix what changes humans want in them through edits. Although there has already been some work on aligning LLMs like using RLHF(Reinforcement Learning using Human Feedback) and DPO(Direct Preference Optimization), this method takes an alternate approach of using human edits to align the models.
+This is the motivation for Sequence Alignment (un)Likelihood Training, or SALT, introduced by Zonghai Yao, Benjamin Schloss, and Sai Selvaraj in the EMNLP 2023 paper [*Improving Summarization with Human Edits*](https://aclanthology.org/2023.emnlp-main.158/). The paper studies summarization, including clinical notes edited during an existing documentation workflow. Its central idea is to align a model's draft with the edited version, then use the alignment to decide which token probabilities to increase and which to decrease. The method makes the editing process itself part of the supervision, rather than treating the finished text as the only useful result.
 
-Before we talk about SALT specifically, lets talk briefly about techniques like RLHF and DPO and what changes SALT brings in them.
+The distinction matters when comparing SALT with preference learning. In a conventional RLHF pipeline, human comparisons train a reward model, and reinforcement learning updates the language model against that reward. [Direct Preference Optimization](https://arxiv.org/abs/2305.18290v2) uses a direct objective over preferred and rejected responses, avoiding a separately trained reward model. An edited summary and its original draft can supply such a pair. SALT uses additional information available in that pair: the locations of the changes. Its motivation is strongest when an editor has repaired a few parts of an otherwise acceptable answer.
 
-Reinforcement Learning from Human Feedback (RLHF) is an approach that uses human feedback to train summarization models. RLHF involves training the model to maximize the expected reward, which is calculated based on human feedback. The model generates summaries, and the human feedback is used to calculate the reward signal. However, RLHF requires separate reward models to be trained, which in turn requires a large amount of ranking data. This can be a significant bottleneck in the RLHF approach.
+## Reading the correction
 
-Direct Preference Optimization (DPO) is an improvement to RLHF that addresses this bottleneck by implicitly making the Language Models (LLMs) a reward model for itself. DPO involves presenting the model with two summaries, a chosen summary and a rejected summary, and calculating the loss based on the direct preference between them. The model is then updated based on the loss, with the goal of improving the quality of the generated summaries. However, both RLHF and DPO can suffer from catastrophic forgetting, where the model forgets previously learned information when trained on new data.
+Let $$U$$ be the input to a summarization model, $$S_{AI}$$ its generated draft, and $$S_E$$ the edited summary. In the paper, $$U$$ is a cluster of utterances from a conversation. The editor can keep, insert, delete, or replace text. These operations provide different training signals. Text retained in $$S_E$$ remains a positive target; inserted text supplies a new positive target; text removed from $$S_{AI}$$ supplies candidates for a negative signal. A replacement produces both a removed token on the draft side and an added token on the edited side.
 
-SALT aims to address the bottlenecks in both RLHF and DPO by incorporating samples from the original dataset into the training process on the new human-edited dataset. This approach leverages replay-based methods to improve the overall quality of summarization models when fine-tuning on new human-edited data. By combining the Maximum Likelihood Estimation (MLE) loss for the original dataset with the SALT loss for the new human-edited dataset, SALT aims to retain important knowledge and enhance the model's performance on both datasets. This approach mitigates the impact of catastrophic forgetting and improves the overall quality of summarization models.
+The paper illustrates the alignment with a draft, “patient takes one aspirin daily,” changed to “patient doesn't want to take aspirin.” Written at the word level, the correspondence is:
 
-## Understanding SALT Loss Function
+| Draft | Edited summary | Operation |
+| --- | --- | --- |
+| patient | patient | Keep |
+| — | doesn't want to | Insert |
+| takes | take | Replace |
+| one | — | Delete |
+| aspirin | aspirin | Keep |
+| daily | — | Delete |
 
-SALT utilizes both human-edited and model-generated data in the training loop by incorporating them into the loss function. Specifically, SALT uses the unlikelihood objective, which encourages the model to generate summaries that are different from a negative distribution, in addition to the likelihood objective that maximizes the probability of generating the human-edited summary. This way, SALT can make good use of the model-generated data while also improving the utilization of human-edited data. Additionally, SALT can manipulate the model's behavior by changing the loss weights for specific tokens in the likelihood training, which can increase or decrease the emphasis of the model on certain tokens. Let's take a deep dive into the actual loss function.
+<figure>
+  <img src="{{ '/img/technical/human-edit-alignment.svg' | relative_url }}" width="900" height="900" loading="lazy" alt="SALT aligns the draft with the human edit. The draft mask zero, one, one, zero, one selects takes, one, and daily for unlikelihood. Likelihood trains all tokens in the edited summary. Each objective uses its own sequence prefix." />
+  <figcaption>This schematic shows how the alignment supplies two kinds of targets: every edited-summary token receives likelihood training, while deleted or replaced draft tokens receive unlikelihood training. Words stand in for model tokens in this example. Redrawn from the method in <a href="https://arxiv.org/html/2310.05857v2#S4.SS1">Yao et al. (2023), Section 4.1</a>.</figcaption>
+</figure>
 
-![and](https://media.licdn.com/dms/image/D5612AQH4MJSGBLGIrA/article-inline_image-shrink_1500_2232/0/1706929795183?e=1727308800&v=beta&t=98Xpgaicg_g4zfmJ_mgYHw0-hXrqldhuNiLYEFtq2ZY)
+The shared words preserve the subject and medication, while the edited phrase changes the statement being made about them. Treating the entire draft as equally undesirable would miss that distinction. For the draft words in their original order, the changed-position mask is $$[0,1,1,0,1]$$: the old verb, quantity, and frequency were changed or removed. The implementation aligns model tokens, which need not correspond one-for-one to the words shown here. The authors use the Needleman–Wunsch sequence-alignment algorithm because their editing interface did not record the sequence of keystrokes. [Section 4.1 describes the alignment and masks.](https://arxiv.org/html/2310.05857v2#S4.SS1)
 
-The loss function above consists of two components: the likelihood loss (Lp) and the unlikelihood loss (Lr). These losses are used to train the summarization model with both the AI-generated summary (SAI) and the human-edited summary (SE).
+An alignment identifies a textual change; it does not explain why the editor made it. Someone might delete a phrase because it is false, redundant, misplaced, or simply outside the desired scope. Similarly, leaving a phrase untouched is only an implicit acceptance signal. The method uses those signals as supervision, so its usefulness depends on how faithfully the editing process reflects the output we want the model to produce.
 
-### Likelihood Loss (\(L_p\))
+## Learning what to keep and what to avoid
 
-The likelihood loss (\(L_p\)) is a measure of how well the model is able to generate the tokens in a human-edited summary (\(S_E\)). It is calculated using the negative log likelihood and is defined by the following formula:
+The two elementary losses have opposite effects. For a token sequence $$z$$, the ordinary likelihood loss is
 
-\[ L_p(x, t) = - \log(1 - p_{\theta}(x_t | x_{<t}, U)) \]
+$$
+\ell_{\mathrm{like}}(z,t)
+= -\log p_{\theta}(z_t \mid z_{<t}, U).
+$$
 
-- \(x\): Represents the token sequence.
-- \(t\): Represents the token position.
-- \(p_{\theta}(x_t | x_{<t}, U)\): Is the probability of generating token \(x_t\) given the preceding tokens \(x_{<t}\) and the utterance cluster \(U\).
+Minimizing this loss raises the probability of the observed token given its preceding context. The unlikelihood loss is
 
-In simpler terms, \(L_p\) penalizes the model when it fails to generate the correct token in the human-edited summary, encouraging the model to improve its likelihood of generating accurate tokens.
+$$
+\ell_{\mathrm{unlike}}(z,t)
+= -\log\left(1-p_{\theta}(z_t \mid z_{<t}, U)\right).
+$$
 
-### Unlikelihood Loss (\(L_r\))
+Minimizing it lowers that token's probability in that context. The direction is easy to check: assigning probability $$0.9$$ to a token gives a likelihood loss of about $$0.105$$ and an unlikelihood loss of about $$2.303$$. The first objective rewards that confident prediction; the second penalizes it. In the paper's notation these are $$L_r$$ and $$L_p$$, respectively. Keeping their roles explicit avoids confusing the two. [See Equations 3–4 in the paper.](https://aclanthology.org/2023.emnlp-main.158.pdf#page=4)
 
-The unlikelihood loss (\(L_r\)) is a measure of how well the model avoids generating tokens that are not present in the human-edited summary (\(S_E\)). It is calculated using the negative log likelihood and is defined by the following formula:
+To express the main likelihood-plus-unlikelihood idea clearly, write $$S_{AI}=(x_1,\ldots,x_m)$$ and $$S_E=(y_1,\ldots,y_n)$$. Let $$d_t$$ be one when draft token $$x_t$$ was deleted or replaced, and zero otherwise. A schematic objective is
 
-\[ L_r(x, t) = - \log p_{\theta}(x_t | x_{<t}, U) \]
+$$
+\begin{aligned}
+\mathcal{L}
+={}&\sum_{t=1}^{n} a_t\,
+\ell_{\mathrm{like}}(S_E,t)\\
+&+\lambda\sum_{t=1}^{m} d_t\,
+\ell_{\mathrm{unlike}}(S_{AI},t),
+\end{aligned}
+$$
 
-- \(x\): Represents the token sequence.
-- \(t\): Represents the token position.
-- \(p_{\theta}(x_t | x_{<t}, U)\): Is the probability of generating token \(x_t\) given the preceding tokens \(x_{<t}\) and the utterance cluster \(U\).
+where the nonnegative weights $$a_t$$ control the emphasis on edited-summary tokens and $$\lambda\geq0$$ controls the negative signal. This is a simplified expression of the $$\mathrm{SALT}_{l+u}$$ training idea described in the [paper's experimental definitions](https://arxiv.org/html/2310.05857v2#S6), rather than a transcription of every weighted variant. The first term learns the completed summary, including both retained and inserted text. The second explicitly discourages the draft tokens selected by the edit alignment. Changing $$a_t$$ can give inserted or replaced text a different weight from text the editor retained.
 
-In simpler terms, \(L_r\) penalizes the model when it generates tokens that are not part of the human-edited summary, encouraging the model to be more selective and avoid generating irrelevant tokens.
+Each term uses the prefix of its own sequence: the edited prefix for likelihood and the draft prefix for unlikelihood. That detail is important. The objective discourages a particular token occurrence in a particular context; it does not ban the word from the model's vocabulary. In the example, removing “daily” supplies a negative target at its original position, while retaining “aspirin” preserves it as a positive target in the edited summary. The alignment supplies more selective supervision than a list of words that happen to be absent from the final text.
 
-### Additionally
+Likelihood training alone already changes competing token probabilities through normalization. The additional value of unlikelihood is that it singles out an observed unwanted continuation and applies pressure to it directly, using the model's own draft as evidence about the mistake. The paper compares likelihood-only training, unlikelihood-only training, changed-token weighting, and their combination. These variants test whether the draft contributes information beyond the corrected answer itself.
 
-- \(1_{AI-C}\) and \(1_{AI-NC}\) represent tokens that are changed and not changed when aligning \(S_{AI}\) and \(S_E\) sequences.
-- \(1_{E-C}\) and \(1_{E-NC}\) represent tokens that are changed and not changed in \(S_E\).
-- \(w_{AI-C}\), \(w_{AI-NC}\), \(w_{E-C}\), and \(w_{E-NC}\) are loss weights for different token categories.
+## Learning from existing references
 
-### Example
+Human-edited drafts can be scarce even when a task already has many input–reference pairs. SALT's imitation edits reuse those references. Run the existing model on an input to obtain $$S_{AI}$$, pair that output with the independently written reference $$S_I$$, and align them as though the reference were a revision. This creates candidate positive and negative targets without commissioning another round of editing. The reference is still human-written; “imitation” refers to the assumed editing relationship between the two summaries.
 
-Let's take an example to understand the process of calculating the indicator vectors:
+That relationship is weaker than a real edit. Two independently written summaries may express the same information with different wording or order. Their disagreement can therefore mark an acceptable paraphrase as something to discourage. The paper acknowledges the larger differences between imitation and actual edits and applies post-processing to the imitation alignments before training. Its results support using existing references as an additional source of supervision, while leaving the quality of those inferred corrections as a substantive modeling choice. [Sections 4.2 and 6.2 explain the construction and its limitations.](https://arxiv.org/html/2310.05857v2#S6.SS2)
 
-- **\(S_{AI}\)**: "patient takes one aspirin daily"
-- **\(S_E\)**: "patient doesn't want to take aspirin"
+Imitation edits also give the replay mechanism a purpose. Fine-tuning on a new editing workflow can improve that workflow's outputs while reducing performance on the model's earlier data distribution. SALT does not remove this adaptation problem by itself. In ordinary replay, training mixes new examples with examples sampled from the original dataset, usually applying likelihood loss to the old references. Replay-based SALT, or RSALT, instead pairs old references with model-generated drafts and can apply both likelihood and unlikelihood to those pairs. The combined training signal covers new human corrections and old imitation corrections.
 
-The alignment between these two sentences is represented as follows:
+This distinction keeps the retention mechanism separate from the edit-learning objective. Replay controls which past examples remain present during adaptation; SALT controls how each draft–target pair contributes to the loss. The paper reports that adding replay substantially reduces the deterioration on the original clinical dataset. That result should be read as evidence about the tested mixture and evaluation measures, rather than a guarantee that any replay schedule prevents forgetting. [Table 3 and Section 6.3 report the relevant comparison.](https://arxiv.org/html/2310.05857v2#S6.SS3)
 
-patient - - - takes one aspirin daily
+## What the comparison with DPO establishes
 
-patient doesn't want to take - aspirin -
+The direct comparison uses the edited summary as DPO's preferred response and the original draft as its rejected response. DPO scores the pair through a difference in complete-sequence log probabilities relative to a reference model. SALT explicitly identifies the changed positions. This is a meaningful difference in supervision, but describing DPO as blindly penalizing every shared word is too strong: its gradients depend on both sequences and their contexts, and identical prefix contributions can cancel. The more precise point is that ordinary DPO has no edit mask telling it which parts of the rejected response were repaired.
 
-C         I       I   I   S  D   C     D
+In the paper's GPT-2 experiment on CCUser, $$\mathrm{SALT}_{l+u}$$ exceeds both tested DPO settings on the reported ROUGE, METEOR, and reward-accuracy measures. Reward accuracy is $$0.591$$ for $$\mathrm{SALT}_{l+u}$$, compared with $$0.484$$ and $$0.532$$ for DPO at $$\beta=0.1$$ and $$\beta=0.5$$. Both DPO settings improve reward accuracy over the likelihood-only baseline, but they do not beat that baseline on every overlap metric. Reward accuracy here measures how often the implicit reward ranks the edited response above the draft; it is not the fraction of summaries that are factually or clinically correct. [Table 7 gives the complete results and evaluation setup.](https://arxiv.org/html/2310.05857v2#S7)
 
+The scope of that result matters. The DPO comparison uses a 117-million-parameter GPT-2 model, and the paper's main human-edit experiments use T5-small. These experiments do not establish that SALT generally outperforms preference optimization for larger language models, other tasks, or other forms of feedback. They do provide evidence that localized corrections contain useful information that can be lost when reduced to a single preference between complete answers.
 
-
-In this alignment representation:
-- "C" stands for "Correspondence" (Unchanged tokens)
-- "I" stands for "Inserted" tokens. (Changed)
-- "D" stands for "Deleted" tokens (Changed)
-- "S" stands for "Substituted" tokens (Changed)
-
-For the word list in \(S_{AI}\) \([patient, takes, one, aspirin, daily]\), the corresponding indicator functions are:
-- \(1_{AI-C}(t) = [0, 1, 1, 0, 1]\)
-- \(1_{AI-NC}(t) = [1, 0, 0, 1, 0]\)
-
-For the word list in \(S_E\) \([patient, doesn't, want, to, take, aspirin]\), the corresponding indicator functions are:
-- \(1_{E-C}(t) = [0, 1, 1, 1, 1, 0]\)
-- \(1_{E-NC}(t) = [1, 0, 0, 0, 0, 1]\)
-
-### Catastrophic Forgetting Issue
-
-Catastrophic forgetting can occur when training a model using the SALT approach due to the model's tendency to excessively adapt to new data while forgetting previously learned information. In this context, the model is trained to align its output with human-edited summaries, which involves adjusting its parameters based on the specific modifications made by humans. However, as the model undergoes iterative training with new human-edit feedback data, there is a risk that it may overly prioritize the most recent feedback, leading to a degradation in performance on previously learned tasks or datasets. This phenomenon occurs because the model's optimization process may excessively focus on minimizing the discrepancy between the AI-generated and human-edited summaries in the new training data, potentially overshadowing the previously learned knowledge or patterns. As a result, catastrophic forgetting can manifest as a significant decline in the model's performance on earlier tasks or datasets, highlighting the challenge of balancing adaptation to new feedback with the retention of previously acquired knowledge.
-
-### The Concept of Imitation Edits
-
-Imitation Edits, represented by the edited summary \(S_I\), offer a valuable approach to enhancing models in the absence of actual Human Edits. By leveraging pre-existing ground-truth summaries as \(S_I\), even though they were not explicitly written as edits to the original summaries (\(S_{AI}\)), several advantages are realized. This includes the potential to increase the available data for unlikelihood training, enabling the use of SALT without human-edit data or new annotations. Additionally, the combination of Human Edits and Imitation Edits can further improve the model's performance, as both provide effective data points for training. Additionally, Imitation Edits can be utilized to address the forgetting problem during SALT training with \(S_{AI}\) and \(S_E\), showcasing their significance in enhancing the training process and overall model performance.
-
-### Solution
-
-To mitigate the forgetting issue, traditional Replay-based methods are employed. This approach involves sampling a subset of data from the familiar dataset (e.g., CC) and integrating it with the unfamiliar dataset (e.g., CCUser) to mitigate the effects of catastrophic forgetting.
-
-### Leveraging RSALT for Effective Training
-
-A loss function is formulated to handle both the sampled seen data (\(S_I(seen)\)) and the human-edit data (\(S_E(unseen)\)). By utilizing Maximum Likelihood Estimation, the model \(M\) is trained on both types of data to maintain performance consistency across datasets. The RSALT technique plays a crucial role in this process by combining the loss functions for unseen data (\(L_{SALT}\)) and seen data (\(L_{RSALT}\)) to ensure a comprehensive training approach.
-
-### Strategic Training Methodology
-
-Building on the principles outlined in the previous sections, the training strategy involves utilizing both unseen data (\(S_{AI(unseen)}\) and \(S_E(unseen)\)) and previously seen data (\(S_{AI(seen)}\) and \(S_I(seen)\)) for SALT training. This comprehensive approach aims to optimize the model's performance by addressing the distribution variances between datasets effectively.
-
-In summary, the integration of RSALT into the training framework offers a strategic solution to mitigate catastrophic forgetting and enhance the model's adaptability to varying datasets. By incorporating both seen and unseen data into the training process, the model can maintain performance consistency and improve its overall summarization capabilities.
-
-### SALT vs DPO/RLHF
-
-The comparison between SALT and RLHF/DPO sheds light on the significance of Human Edits as a natural and scalable method for gathering feedback from users refining AI-generated text within their workflow. This approach is particularly advantageous in domains requiring expert knowledge and nuanced user objectives, emphasizing the importance of collecting feedback directly linked to experts' daily tasks for improved model training.
-
-In the experimentation with DPO and SALT using a human edit feedback dataset, it is observed that DPO outperforms SALT\(_l\) (with only likelihood loss) but lags behind SALT\(_l+u\) (with both likelihood and unlikelihood losses). The limitation of DPO penalizing the entire rejected summary, despite the similarity between words in the rejected and chosen summaries, suggests a challenge in effectively learning implicit rewards without considering the detailed token relationships.
-
-### Conclusion
-
-Moreover, the comparisons in the paper highlight that SALT achieves higher Reward Accuracy than DPO, despite not explicitly maximizing log probabilities like DPO. The original design of DPO for comparisons rather than human edit feedback indicates a need for modifications to enhance its performance in this context. Proposing a potential adjustment to the loss function focusing on "negative tokens" in the rejected summary aligns more closely with SALT's principles, suggesting a pathway for improving DPO's effectiveness in leveraging human edit feedback for language model training.
+The practical implication is to preserve the draft alongside the final text when collecting edits, then evaluate what those changes actually mean in the workflow. A training set of final answers can teach a model what acceptable output looks like. A training set that also retains the corrections can show where the current model repeatedly goes wrong. SALT offers a concrete objective for using that distinction, with the alignment quality, the meaning of deletions, and retention of earlier capabilities remaining central parts of the problem.

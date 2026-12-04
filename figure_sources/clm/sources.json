@@ -1,0 +1,68 @@
+{
+  "primary_sources": [
+    {
+      "supports": "Transformer and causal masking",
+      "url": "https://arxiv.org/abs/1706.03762"
+    },
+    {
+      "supports": "BERT pretraining objectives",
+      "url": "https://arxiv.org/abs/1810.04805"
+    },
+    {
+      "supports": "InstructGPT stages and reward modeling",
+      "url": "https://arxiv.org/abs/2203.02155"
+    },
+    {
+      "supports": "PPO objective",
+      "url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
+      "supports": "Alpaca original recipe",
+      "url": "https://crfm.stanford.edu/2023/03/13/alpaca.html"
+    },
+    {
+      "supports": "Dolly 1 and Dolly 2 recipes",
+      "url": "https://www.databricks.com/blog/2023/04/12/dolly-first-open-commercially-viable-instruction-tuned-llm"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/clm/generate.py",
+  "original_embedded_assets": [
+    {
+      "alt": "abcd",
+      "url": "https://cdn.publish0x.com/prod/fs/images/4379f8daf64c21070d8f94a4f53ea6dcbf5124910190dbca33cd5ef231ec2556.png"
+    },
+    {
+      "alt": "abd",
+      "url": "https://miro.medium.com/v2/resize:fit:1030/1*tb9TT-mwFn1WPzkkbjoMCQ.png"
+    },
+    {
+      "alt": "sddfd",
+      "url": "https://heidloff.net/assets/img/2023/02/transformers.png"
+    },
+    {
+      "alt": "rth",
+      "url": "https://i0.wp.com/bdtechtalks.com/wp-content/uploads/2023/01/RLHF-LLM-reward-model.jpg?ssl=1"
+    },
+    {
+      "alt": "wsa",
+      "url": "https://miro.medium.com/v2/resize:fit:848/1*bv8xeSJUmAcPyCDr3BA7dg.png"
+    },
+    {
+      "alt": "ehda",
+      "url": "https://miro.medium.com/v2/resize:fit:1124/1*xKZI1T6zaeHnJ03KNaABsw.png"
+    },
+    {
+      "alt": "qwk",
+      "url": "https://miro.medium.com/v2/resize:fit:415/1*QpZbhUmcao86c_pNEKKs4g.png"
+    },
+    {
+      "alt": "esdj",
+      "url": "https://crfm.stanford.edu/static/img/posts/2023-03-13-alpaca/alpaca_main.jpg"
+    },
+    {
+      "alt": "djk",
+      "url": "https://www.databricks.com/sites/default/files/2023-04/Dolly-logo.png"
+    }
+  ]
+}

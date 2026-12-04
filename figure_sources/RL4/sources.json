@@ -1,0 +1,36 @@
+{
+  "primary_sources": [
+    {
+      "supports": "Actor/critic shared features; asynchronous workers; advantage",
+      "url": "https://arxiv.org/abs/1602.01783"
+    }
+  ],
+  "method": "Original editable SVG reconstruction of the cited methods. No measured data fabricated. Equation screenshots transcribed to MathJax in the article.",
+  "reproduce": "python3 figure_sources/RL4/generate.py",
+  "original_embedded_assets": [
+    {
+      "alt": "a3c1",
+      "url": "https://www.mdpi.com/sensors/sensors-19-01547/article_deploy/html/images/sensors-19-01547-g002.png"
+    },
+    {
+      "alt": "ac3",
+      "url": "https://miro.medium.com/max/1338/1*evUko5QpAcvv-83xw0DP-g.jpeg"
+    },
+    {
+      "alt": "a3c3",
+      "url": "https://1.bp.blogspot.com/-j0ublUid7NQ/XeQDR333PCI/AAAAAAAAQFg/Y8g0syT7d4EN4fEajGS6D6iLUlTHY_vfwCLcBGAsYHQ/s1600/policy_gradient.png"
+    },
+    {
+      "alt": "a3c2",
+      "url": "https://1.bp.blogspot.com/-yXBlO5xrLEs/XeP_1BGNcXI/AAAAAAAAQFU/Q-7a7WqiN3IcCcxGixfRCI8huLQEXGvbgCLcBGAsYHQ/s1600/G_dis.png"
+    },
+    {
+      "alt": "a3c4",
+      "url": "https://miro.medium.com/max/2184/1*GjirmHTNdxHgo1Z8iQjDbg.png"
+    },
+    {
+      "alt": "nksa",
+      "url": "https://miro.medium.com/max/2784/1*YtnGhtSAMnnHSL8PvS7t_w.png"
+    }
+  ]
+}

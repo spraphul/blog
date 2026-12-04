@@ -2,54 +2,58 @@
 title : Multi-Head Self Attention in NLP
 ---
 
-* TOC
-{:toc}
+A recurrent network processes a sequence through a chain of hidden states. That ordering gives it a natural account of sequence history, but also makes each state depend on an earlier computation. The Transformer in [Vaswani et al.'s *Attention Is All You Need*](https://arxiv.org/html/1706.03762v5) replaces recurrence with attention and position-wise feed-forward layers. During training, positions within a sequence can be processed in parallel. The central operation is a learned weighted combination of other positions.
 
-In this blog, we will be discussing a recent research done by the Google Team bringing state of art results in the area of natural language processing. Till now, we have widely been using LSTMs and GRUs for the sequential data as they seem to capture better positional and semantic informations. Despite of the popularity, the drawback of using them is high computional requirement and complex architecture. So what to do then ?
+## Queries, keys, and values
 
-Not much time has passed since Google released its new research paper, [Attention is all you need](https://arxiv.org/abs/1706.03762) which proposes an alternative way for using RNNs and still getting better results. They have introduced a concept of transformers which is based on **Multi-Head Self Attention** and we will be discussing more about the term here.
+Let $$X\in\mathbb{R}^{n\times d_{\mathrm{model}}}$$ contain one representation per input position. A self-attention head forms three projections:
 
-![mtt](https://miro.medium.com/max/437/1*5h3HHJh7kgezyOdTcRZc0A.png)
+$$
+Q=XW^Q,\qquad K=XW^K,\qquad V=XW^V.
+$$
 
+A query describes what one position is looking for, a key is used to score a candidate position, and a value supplies the information to combine. These are learned numerical representations; a head is not assigned a particular grammatical role in advance. The scores are normalized across the available keys:
 
-#### Self Attention
-We know that attention is a mechanism to find the words of importance for a given query word in a sentence. The mathematical representation for attention mechanism looks like the figure given below:
+$$
+\operatorname{Attention}(Q,K,V)
+=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.
+$$
 
-![atte](https://miro.medium.com/max/469/1*GsLQLch51d7excmuAi4UzQ.png)
+Each row of the softmax matrix sums to one, and its weighted combination of value vectors becomes the output at the corresponding query position. The scaling factor matters because dot products tend to grow with the key dimension. Dividing by $$\sqrt{d_k}$$ limits that growth before the softmax. When queries, keys, and values all originate from the same sequence, the operation is self-attention. In encoder–decoder attention, the decoder supplies queries while the encoder supplies keys and values.
 
-So, **X** is the input word sequence and we calculate three values from that which is **Q(Query)**, **K(Key)** and **V(Value)**. So the task is to find the important words from the Keys for the Query word. This is done by passing the query and key to a mathematical function(usually matrix multiplication followed by softmax). The resulting context vector for **Q** is the multiplication of the probability vector obtained by the softmax with the **Value**. 
+## Several learned views of the same sequence
 
-When the Query and Key and Value, all are generated from the same input sequence X, it is called **Self Attention**. 
+Multi-head attention repeats this computation with separate learned projection matrices. Each head can mix all coordinates of the input embedding. It is therefore misleading to describe the method as simply cutting the original word vector into fixed chunks: implementations may reshape projected tensors into heads, but the learned projection comes first.
 
-![self](https://uploads-ssl.webflow.com/5d97a4cbfecfcd70873a37d1/5daa9f120d705b66e57ee953_aiayn%20self%20attention%20mechanism%20-%20umaneo-FR.svg)
+<figure>
+  <img src="{{ '/img/technical/multi-head-self-attention/learned-heads.svg' | relative_url }}" width="900" height="800" loading="lazy" alt="The input sequence enters separate learned query, key and value projections for two illustrated heads. Each head computes scaled dot-product attention. Their outputs are concatenated and passed through a learned output projection." />
+  <figcaption>Computation reconstructed from Sections 3.2.1–3.2.2 of Vaswani et al. The drawing illustrates two of the h heads; it is an architecture schematic, not an observed attention map.</figcaption>
+</figure>
 
+The full operation is
 
-### Multi-Head Self Attention
+$$
+\begin{aligned}
+\mathrm{head}_i&=\operatorname{Attention}
+(XW_i^Q,XW_i^K,XW_i^V),\\
+\operatorname{MultiHead}(X)&=
+\operatorname{Concat}(\mathrm{head}_1,\ldots,\mathrm{head}_h)W^O.
+\end{aligned}
+$$
 
-We have been breaking into the concept word by word so far and the only new term here is **Multi-Head** now. So this is nothing but doing the same thing discussed earlier by different heads(brains 😀). The aim here is to combine the knowledge explored by multiple heads or agents instead of doing it by one as in the traditional case. Mathematically, it relates to attending to not only the different words of the sentence but different segments of the words too. So, the words vectors are divided into a fixed number(h, number of heads) of chunks and then self-attention is applied on the corresponding chunks resulting in **h** context vector for each word. The final context vector is obtained by concatinating all those **h** context vectors.
+The final projection $$W^O$$ mixes the concatenated outputs. The original base Transformer uses eight heads with key and value dimension 64 for a model dimension of 512. Different heads can learn different patterns of interaction, but their usefulness has to be established by the trained model and its evaluation. A drawing of two plausible attention patterns alone would not demonstrate an improvement.
 
-![mlt](http://jalammar.github.io/images/t/transformer_self-attention_visualization_2.png)
+## Giving the model position information
 
-The figure above is a visualization of the outputs upon using two heads. We can see that if the Query word is, **it**, the first head focuses more on the words, **the animal** and the second head focuses more on the word, **tired**. Hence the final context representation will be focusing on all the words, **the, animal and tired** and thus is a superior representation as compared to the traditional way.
+Self-attention on its own does not identify the order of the input positions. If the rows of the input are permuted, the corresponding unmasked output rows are permuted too. The Transformer therefore adds positional encodings to token embeddings before the encoder and decoder stacks. The original sinusoidal construction is
 
-### Positional Embeddings
+$$
+\begin{aligned}
+PE_{(pos,2i)}&=\sin\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right),\\
+PE_{(pos,2i+1)}&=\cos\left(\frac{pos}{10000^{2i/d_{\mathrm{model}}}}\right).
+\end{aligned}
+$$
 
-Now that we have understood, self attention and multi-head self attention, we can recall the claim that they can be a way to replace RNNs in a language modelling problem. 
+Different dimensions use different frequencies. The bounded values are convenient, but the important structure is the set of frequencies and their relationship across positions. The paper motivates this choice partly through the ability to express a fixed positional offset as a linear transformation of the sinusoidal coordinates; it also evaluates learned positional embeddings. [Section 3.5 gives the construction.](https://arxiv.org/html/1706.03762v5#S3.SS5)
 
-**The question is, HOW?**
-
-This is exactly where we should dicuss about the positional embeddings. They are nothing but a way to capture positional informations of words in a sentence as the usual word2vec or Glove embeddings contains only the semantic meanings and do not tell anything about the positions of the words. We can use a simple one hot vector and do some kind of mathematical computation using the positional one-hot vectors and the word-embeddings to obtain the positional embeddings. But that would be a very naive approach. Google uses the sin and cosine functions to compute the position vectors as it normalises the position between -1 to 1 and thus is a good scaling solution for long sequences. The mathematical formula for computing the same looks as follows:
-
-![pen](https://miro.medium.com/max/1572/1*xCeAOFp17t-NcWWpF2k9Gw.png)
-
-Once we have calculated the positional encodings, we can combine them with the respective word embeddings to get the final **positional word embeddings**. 
-
-![fll](https://i.stack.imgur.com/bFPI9.png)
-
-Hence, the conclusion is that attention alone can work sufficiently as the replacement for the RNN based architectures and besides that using them is quite faster and even produces better results.
-
-AMAZING, isn't it? 🙄
-
-Hope you liked the explanation. **Keep Learning, Keep Sharing**
-
-
+Attention supplies interactions between positions, while the positional signal makes order available to those interactions. Together with feed-forward layers, residual connections, and normalization, this gives the Transformer its sequence-processing architecture. The gain in parallelism concerns training on known sequences. Autoregressive generation still produces a new output token after the preceding output has been generated.
