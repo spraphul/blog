@@ -1,8 +1,8 @@
 ---
 layout: default
 ---
-<article id="page">
-	
-  {{ content }}
-
+<article id="page" class="article-shell text-page">
+  <a class="back-link" href="{{ '/' | relative_url }}">← All writing</a>
+  {% unless content contains '<h1' %}<header class="article-header"><h1>{{ page.title }}</h1></header>{% endunless %}
+  <div class="content prose">{{ content }}</div>
 </article>

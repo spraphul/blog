@@ -1,0 +1,11 @@
+{%- assign summary_text = include.post.description | default: '' -%}
+{%- if summary_text == '' -%}
+  {%- assign paragraph_parts = include.post.content | split: '<p>' -%}
+  {%- for paragraph in paragraph_parts offset:1 -%}
+    {%- assign candidate = paragraph | split: '</p>' | first | strip_html | strip -%}
+    {%- if candidate.size > 30 -%}{%- assign summary_text = candidate -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if summary_text == '' -%}{%- assign summary_text = include.post.content | strip_html | strip -%}{%- endif -%}
+{%- if summary_text == '' -%}{%- assign summary_text = 'View the illustrated post.' -%}{%- endif -%}
+{{- summary_text | truncatewords: 36 | escape -}}

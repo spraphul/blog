@@ -1,0 +1,13 @@
+{% if paginator.total_pages > 1 %}
+<nav class="pagination" aria-label="Article pages">
+  {% if paginator.previous_page %}<a class="pagination-direction" href="{{ paginator.previous_page_path | relative_url }}" rel="prev">← Newer</a>{% else %}<span class="pagination-direction is-disabled">← Newer</span>{% endif %}
+  <div class="pagination-pages">
+  {% for number in (1..paginator.total_pages) %}
+    {% if number == paginator.page %}<span aria-current="page" aria-label="Page {{ number }}">{{ number }}</span>
+    {% elsif number == 1 %}<a href="{{ '/' | relative_url }}" aria-label="Page 1">1</a>
+    {% else %}<a href="{{ site.paginate_path | replace: ':num', number | relative_url }}" aria-label="Page {{ number }}">{{ number }}</a>{% endif %}
+  {% endfor %}
+  </div>
+  {% if paginator.next_page %}<a class="pagination-direction" href="{{ paginator.next_page_path | relative_url }}" rel="next">Older →</a>{% else %}<span class="pagination-direction is-disabled">Older →</span>{% endif %}
+</nav>
+{% endif %}
