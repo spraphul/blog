@@ -1,0 +1,138 @@
+{
+  "source_url": "https://www.linkedin.com/pulse/your-next-ai-advantage-already-software-praphul-singh-ziszc/",
+  "source_title": "Your Next AI Advantage Is Already in Your Software",
+  "source_publication_date": "2026-12-01",
+  "source_bindings": [
+    {
+      "file": "ai-advantage-article.md",
+      "sha256": "392ddbeb1c71949f87eb015c3651844147ff5b9def65a1bc778d3797065de77d"
+    },
+    {
+      "file": "imagegen-prompts.md",
+      "sha256": "344139b1e7817510c36e5cd83f62f69cc09e9d515e7eac6d75e7eb10d767b028"
+    }
+  ],
+  "font": {
+    "path": "figure_sources/fonts/Lato-subset.ttf",
+    "sha256": "abe7b263d8b3480e761afc999432cb917b00f73c00f5255109bb816e09a7352d",
+    "weight": 400,
+    "license": "figure_sources/fonts/OFL.txt"
+  },
+  "builder_sha256": "6bbbf6c22735cd1e411b4107feb3a7fe9508668a1755865e5fda4ee5ba5826d1",
+  "design": {
+    "background": "#101010",
+    "labels": "#f2f2f2",
+    "connectors": "#c5c5c5",
+    "format": "native SVG; embedded regular Lato; no raster diagram content"
+  },
+  "figures": [
+    {
+      "file": "img/technical/agent-gym/architecture.svg",
+      "sha256": "684ddb077d58e4b42944d9b657a6f8be6e0609ece1a2f0767355323cb728c8f1",
+      "width": 900,
+      "height": 800,
+      "text_elements": 23,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Scenarios initialize the environment. Harness actions and environment observations produce traces. Private verification checks environment state and recorded action history. Traces and outcomes support training, held-out evaluation and a new checkpoint. Private verification is outside actor context."
+    },
+    {
+      "file": "img/technical/agent-gym/capability-stack.svg",
+      "sha256": "47cdb0a6fc9de307e63ba4da4fd06f116a6adc2f7eabd51f7b2998a281d26138",
+      "width": 900,
+      "height": 620,
+      "text_elements": 21,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Five complementary contributors: foundation model, post-training, environment, inference effort and harness. This is not a sequence, measured allocation or disclosed training recipe."
+    },
+    {
+      "file": "img/technical/agent-gym/episode-lifecycle.svg",
+      "sha256": "d593104a7a0c66c35f293e49187f20f31602c5f2e525ade0776a76f2d9469e15",
+      "width": 900,
+      "height": 650,
+      "text_elements": 16,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Initialize, interact, end or truncate, verify, retain evidence, then cleanup. A stopping event does not establish success. Infrastructure failures remain separate from task outcomes."
+    },
+    {
+      "file": "img/technical/agent-gym/scenario-journeys.svg",
+      "sha256": "09f07cc4fa88499f899eb4907dd113e45b56858984846f3b34fde43bab03028f",
+      "width": 900,
+      "height": 690,
+      "text_elements": 19,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Four variations within one task family require different decisions: missing information, a changed requirement, a tool failure and a follow-up request."
+    },
+    {
+      "file": "img/technical/agent-gym/trajectory-and-masks.svg",
+      "sha256": "72d86055cbd7853c818bef24dd29d48f5cd2861fc417cebc193bc177f7b5ba83",
+      "width": 900,
+      "height": 720,
+      "text_elements": 26,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "The actor sees the user request, model actions, tool results and model responses. User and tool messages are context. Only selected assistant tokens become supervised targets. Private verification remains outside actor context. Preserve calls, tool events and state changes."
+    },
+    {
+      "file": "img/technical/agent-gym/verification.svg",
+      "sha256": "e912067f5626df0569d50e744214863fbe530489a4280f917561005a3ba9ea56",
+      "width": 900,
+      "height": 640,
+      "text_elements": 13,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Illustrative contrast: identical claims can accompany an absent report or a correct saved report. Final state and required action history determine whether requirements were met."
+    },
+    {
+      "file": "img/technical/agent-gym/training-paths.svg",
+      "sha256": "6568dbea3e9638dd255e2b690e44e0d5bbc599d916987cca2b501d31eefba2e5",
+      "width": 900,
+      "height": 690,
+      "text_elements": 17,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Verified experience can support supervised fine-tuning, distillation, preference learning or reinforcement learning in parallel alternatives. Each method needs suitable data conversion. Evaluate updated checkpoints on unseen tasks, quality, cost and latency."
+    },
+    {
+      "file": "img/technical/agent-gym/business-impact.svg",
+      "sha256": "af190b495e933e2e431c6b177de183be1e253648ab13f535341c8b9fb08b0afb",
+      "width": 900,
+      "height": 790,
+      "text_elements": 27,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "Hypothetical monthly economics: 10,000 tasks, $8 per human recovery. Baseline success 85%, $0.60 automation per task: $6,000 automation + $12,000 recovery = $18,000. Candidate success 95%, $0.25 per task: $2,500 + $4,000 = $6,500. Difference $11,500, excluding fixed investment and maintenance."
+    },
+    {
+      "file": "img/technical/agent-gym/model-harness-matrix.svg",
+      "sha256": "2c2a3f1f3fa2f68cd8769317e3669d0ac6a596f411edfb80c3d4f38b6231f9eb",
+      "width": 900,
+      "height": 660,
+      "text_elements": 17,
+      "font_metric_bounds": "pass",
+      "text_overlap": "pass",
+      "text_connector_intersection": "pass",
+      "xml_parse": "pass",
+      "contract": "A two-by-two design crosses original and updated checkpoints with original and updated harnesses. Conditions are baseline, harness-only change, model-only change and combined change. Keep tasks, budgets and scoring fixed. No numerical outcomes are asserted."
+    }
+  ]
+}

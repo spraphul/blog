@@ -1,0 +1,21 @@
+{
+  "generator": "Built-in imagegen",
+  "purpose": "Monochrome editorial covers; conceptual illustrations rather than empirical diagrams",
+  "assets": [
+    {
+      "key": "agent-gym",
+      "prompt": "Use case: stylized-concept. Asset type: wide editorial cover for a minimal personal technology blog. Create a high-resolution landscape 3:2 monochrome photograph-like conceptual illustration on a deep almost-black background. A precise small architectural model of a software workspace made from translucent glass rooms and matte black slabs, with a single thin silver path looping through three rooms and returning to its starting point, suggesting repeated practice and feedback. Restrained, intelligent, spare composition, generous black negative space, soft silver rim light, fine film grain, grounded physical materials. Strict black, white, grey only. No words, letters, numbers, logos, glowing colored circuitry, robots, people or decorative interface panels. This must feel like an understated editorial image beside a serious long essay, not a tech advertisement.",
+      "path": "img/agent-gym-monochrome-cover.png"
+    },
+    {
+      "key": "ai-collaboration",
+      "prompt": "Use case: stylized-concept. Asset type: wide editorial cover for a minimal personal essay blog. Create a high-resolution landscape 3:2 monochrome still life on a deep almost-black background: two simple overlapping sheets of translucent tracing paper on a dark work table, one bearing faint abstract pencil construction lines, a single graphite pencil resting beside them; a soft beam of white light reveals where the partial lines align into a coherent form. A quiet metaphor for thinking through an unclear problem in collaboration. Elegant physical photography, fine film grain, generous negative space, soft silver highlights. Black, white and grey only. No readable text or equations, no logos, hands, faces, robots, neon or decorative technology symbols.",
+      "path": "img/ai-collaboration-monochrome-cover.png"
+    },
+    {
+      "key": "sticks-base",
+      "prompt": "Use case: stylized-concept. Asset type: wide editorial cover for a minimal personal product-strategy essay. Create a high-resolution landscape 3:2 monochrome studio photograph-like comparison on a seamless nearly black background. Two copies of the same irregular upright stone side by side at equal scale. The left stone is visibly supported by several thin wooden sticks braced against its sides. The right stone sits securely in a low precisely fitted concrete cradle that follows the irregular bottom contour. Quiet, elegant, realistic material texture, subtle silver rim lighting, clear silhouettes, lots of negative space. Black, white and grey only. No labels, text, divider, arrows, people, logos or colorful graphics. The metaphor should be instantly understandable and physically plausible, restrained rather than dramatic.",
+      "path": "img/sticks-base-monochrome-cover.png"
+    }
+  ]
+}

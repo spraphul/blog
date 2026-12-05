@@ -34,3 +34,12 @@ book-summary:
 Musk:
   image: /img/musk-monochrome-cover.png
   alt: "Conceptual illustration of an unbranded rocket beside a launch tower"
+your-next-ai-advantage-is-already-in-your-software:
+  image: /img/agent-gym-monochrome-cover.png
+  alt: "Three glass-walled workspaces connected by a looping silver path, suggesting practice and feedback"
+what-if-ai-is-not-the-one-falling-short:
+  image: /img/ai-collaboration-monochrome-cover.png
+  alt: "Overlapping tracing paper brings partial pencil lines into one coherent drawing"
+sticks-vs-molded-base:
+  image: /img/sticks-base-monochrome-cover.png
+  alt: "One irregular stone supported by sticks beside another resting in a fitted concrete base"
