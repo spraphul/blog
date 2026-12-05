@@ -1,11 +1,11 @@
 <header class="site-header">
   <div class="header-inner">
-    <a class="wordmark" href="{{ '/' | relative_url }}" aria-label="Praphul Singh, blog home">Praphul Singh</a>
+    <a class="wordmark" href="{{ '/about' | relative_url }}" aria-label="About Praphul Singh">Praphul Singh</a>
     <button class="nav-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
     <nav id="site-navigation" class="site-navigation" aria-label="Main navigation">
+      <a href="{{ '/about' | relative_url }}"{% if page.url == '/about' %} aria-current="page"{% endif %}>About</a>
       <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Writing</a>
       <a href="https://spraphul.github.io/">Research</a>
-      <a href="{{ '/about' | relative_url }}"{% if page.url == '/about' %} aria-current="page"{% endif %}>About</a>
       <a href="mailto:{{ site.author.email }}">Contact</a>
     </nav>
   </div>
